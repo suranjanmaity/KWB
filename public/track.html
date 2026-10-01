@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Track Your Booking | Kaam Wale Bhaiya</title>
+  <link rel="icon" type="image/png" href="/assets/images/hero.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Odia:wght@400;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/booking.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body style="background: #F8FAFC;">
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-main">
+      <a href="/" class="brand-logo-container">
+        <div class="brand-avatar-badge">
+          <img src="/assets/images/hero.png" alt="Kaam Wale Bhaiya Mascot">
+        </div>
+        <div class="brand-text-group">
+          <div class="brand-name">Kaam Wale <span>Bhaiya</span></div>
+          <div class="brand-tagline">ଅର୍ଡର ଟ୍ରାକ୍ • Live Order Tracking</div>
+        </div>
+      </a>
+      <div class="flex items-center gap-3">
+        <a href="/" class="btn btn-outline btn-sm">← Back to Home</a>
+        <a href="tel:18001234567" class="btn btn-primary btn-sm">📞 Helpline</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container tracking-wrapper">
+      <div class="section-header" style="margin-bottom: 2rem;">
+        <span class="section-tag">Real-Time Dispatch</span>
+        <h1 style="font-size: 2.2rem; margin-bottom: 0.5rem;">Track Your Kaamdar Bhaiya</h1>
+        <p>Enter your Booking ID (e.g. <code>KWB-BBS-2026-9041</code>) or your 10-digit mobile number.</p>
+      </div>
+
+      <!-- Search Box -->
+      <div class="card" style="padding: 1.5rem; margin-bottom: 2rem; box-shadow: var(--shadow-md);">
+        <div class="flex gap-2">
+          <input type="text" id="tracking-search-input" class="form-input" style="font-size: 1rem; padding: 0.85rem 1rem;" placeholder="Enter Booking ID (e.g. KWB-BBS-2026-9041) or Mobile Number">
+          <button class="btn btn-primary" onclick="kwbTracking.handleSearch()" style="font-weight: 800; padding: 0 1.75rem;">
+            Track ➔
+          </button>
+        </div>
+        <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem;">
+          💡 Try sample IDs: <a href="javascript:void(0)" onclick="document.getElementById('tracking-search-input').value='KWB-BBS-2026-9041'; kwbTracking.handleSearch();" style="color:var(--accent-blue); font-weight:700;">KWB-BBS-2026-9041</a> (Bhubaneswar) or <a href="javascript:void(0)" onclick="document.getElementById('tracking-search-input').value='KWB-BLS-2026-7814'; kwbTracking.handleSearch();" style="color:var(--accent-blue); font-weight:700;">KWB-BLS-2026-7814</a> (Balasore)
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div id="tracking-loading" class="hidden" style="text-align: center; padding: 3rem;">
+        <div style="font-size: 2rem; animation: spin 1s linear infinite; display: inline-block;">🔄</div>
+        <p style="margin-top: 0.5rem;">Fetching live technician coordinates & status...</p>
+      </div>
+
+      <!-- Not Found State -->
+      <div id="tracking-not-found" class="card hidden" style="padding: 2.5rem; text-align: center;">
+        <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🔍</div>
+        <h3>Booking Not Found</h3>
+        <p style="margin-top: 0.4rem;">Please double check your Booking ID or registered phone number.</p>
+      </div>
+
+      <!-- Result Area -->
+      <div id="tracking-result-area" class="hidden">
+        <!-- Header Banner Card -->
+        <div class="tracking-header-card">
+          <div>
+            <div class="tracking-id-label">Booking Reference</div>
+            <div class="tracking-id-value" id="tracking-display-id">KWB-2026-XXXX</div>
+            <div style="font-size: 0.9rem; color: #CBD5E1; margin-top: 0.25rem;">
+              📅 <span id="tracking-display-date">Today</span> • ⏰ <span id="tracking-display-slot">10:00 AM</span>
+            </div>
+            <div style="font-size: 0.85rem; color: #94A3B8; margin-top: 0.25rem;">
+              📍 <span id="tracking-display-address">Address</span>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; align-items:flex-end; gap:0.75rem;">
+            <span id="tracking-status-pill" class="status-badge confirmed">CONFIRMED</span>
+            <div class="safety-otp-badge">
+              <div class="safety-otp-label">Doorstep Safety Start OTP</div>
+              <div class="safety-otp-number" id="tracking-display-otp">4892</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Assigned Bhaiya Profile Card -->
+        <div id="tracking-bhaiya-card" class="assigned-bhaiya-card hidden">
+          <!-- Filled by tracking.js -->
+        </div>
+
+        <!-- Visual Stepper Timeline -->
+        <div class="tracking-stepper">
+          <h3 style="font-size: 1.2rem; margin-bottom: 1.5rem;">Service Progress Timeline</h3>
+
+          <div class="step-item completed" id="step-booked">
+            <div class="step-node">✓</div>
+            <div class="step-info">
+              <div class="step-title">1. Booking Placed & Confirmed</div>
+              <div class="step-desc">Your service request has been logged in our Odisha dispatch system.</div>
+            </div>
+          </div>
+
+          <div class="step-item" id="step-assigned">
+            <div class="step-node">2</div>
+            <div class="step-info">
+              <div class="step-title">2. Kaamdar Bhaiya Assigned</div>
+              <div class="step-desc">A verified technician has accepted your job and is preparing tools.</div>
+            </div>
+          </div>
+
+          <div class="step-item" id="step-enroute">
+            <div class="step-node">3</div>
+            <div class="step-info">
+              <div class="step-title">3. Bhaiya En Route</div>
+              <div class="step-desc">Technician is traveling to your doorstep with equipment kit.</div>
+            </div>
+          </div>
+
+          <div class="step-item" id="step-progress">
+            <div class="step-node">4</div>
+            <div class="step-info">
+              <div class="step-title">4. Work In Progress</div>
+              <div class="step-desc">OTP verified! Professional service is actively being performed.</div>
+            </div>
+          </div>
+
+          <div class="step-item" id="step-completed">
+            <div class="step-node">5</div>
+            <div class="step-info">
+              <div class="step-title">5. Job Completed & Verified</div>
+              <div class="step-desc">Doorstep inspection completed. 30-day rework warranty is active.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Invoice & Service Breakdown -->
+        <div class="card" style="padding: 1.5rem; margin-bottom: 2rem;">
+          <h3 style="font-size: 1.15rem; margin-bottom: 1rem;">Booking Summary & Invoice</h3>
+          <div id="tracking-items-list" style="margin-bottom: 1rem;"></div>
+
+          <div class="flex justify-between items-center" style="padding-top: 0.75rem; border-top: 2px solid var(--border-subtle); font-size: 1.15rem; font-weight: 800;">
+            <span>Total Payable:</span>
+            <span id="tracking-display-total" style="color:var(--primary-dark);">₹0</span>
+          </div>
+
+          <div class="flex gap-2 justify-end" style="margin-top: 1.5rem;">
+            <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ Print Receipt</button>
+            <a href="https://wa.me/919861012345?text=Hello%20Kaam%20Wale%20Bhaiya%2C%20regarding%20my%20booking" target="_blank" class="btn btn-whatsapp btn-sm">💬 WhatsApp Support</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/components.js"></script>
+  <script src="/js/tracking.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      window.kwbTracking.init();
+    });
+  </script>
+</body>
+</html>

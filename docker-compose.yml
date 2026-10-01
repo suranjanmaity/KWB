@@ -1,0 +1,22 @@
+services:
+  kwb-web:
+    build: .
+    container_name: kaam-wale-bhaiya-app
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+    volumes:
+      # Persist SQLite database across container restarts
+      - kwb-data:/app/server/db
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  kwb-data:
+    driver: local

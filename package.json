@@ -1,0 +1,33 @@
+{
+  "name": "kwb",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "node server/app.js",
+    "dev": "node server/app.js",
+    "test": "node tests/api.test.js"
+  },
+  "keywords": [
+    "kaam-wale-bhaiya",
+    "home-services",
+    "odisha",
+    "bhubaneswar",
+    "balasore",
+    "bhadrak",
+    "cuttack",
+    "urban-company-clone",
+    "nobroker-clone"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "better-sqlite3": "^13.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.5",
+    "express": "^5.2.1",
+    "morgan": "^1.12.1",
+    "uuid": "^14.0.2"
+  }
+}

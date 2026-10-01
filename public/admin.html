@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Operations & Dispatch Dashboard | Kaam Wale Bhaiya</title>
+  <link rel="icon" type="image/png" href="/assets/images/hero.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body class="admin-layout">
+
+  <!-- Admin Header -->
+  <header class="admin-header">
+    <div class="admin-header-title">
+      <img src="/assets/images/hero.png" style="width:36px; height:36px; border-radius:50%; border:2px solid var(--primary);" alt="Mascot">
+      <span>Kaam Wale Bhaiya • <strong>Odisha Operations & Dispatch</strong></span>
+    </div>
+    <div class="flex items-center gap-3">
+      <a href="/" target="_blank" class="btn btn-outline btn-sm" style="color:#FFFFFF; border-color:rgba(255,255,255,0.3);">View Customer Website ↗</a>
+      <button class="btn btn-primary btn-sm" onclick="kwbAdmin.init()">🔄 Refresh Data</button>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <!-- Top Row: Real-Time Key Performance Indicators -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-icon-bubble yellow">📦</div>
+        <div>
+          <div class="kpi-label">Total Bookings</div>
+          <div class="kpi-value" id="kpi-total-bookings">0</div>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon-bubble blue">⚡</div>
+        <div>
+          <div class="kpi-label">Active / Dispatched</div>
+          <div class="kpi-value" id="kpi-active-jobs">0</div>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon-bubble green">💰</div>
+        <div>
+          <div class="kpi-label">Total Revenue</div>
+          <div class="kpi-value" id="kpi-revenue">₹0</div>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon-bubble red">🚨</div>
+        <div>
+          <div class="kpi-label">Pending Queries</div>
+          <div class="kpi-value" id="kpi-pending-queries">0</div>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon-bubble purple">👨‍🔧</div>
+        <div>
+          <div class="kpi-label">Active Bhaiyas</div>
+          <div class="kpi-value" id="kpi-active-techs">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- City Performance Breakdown (Bhubaneswar, Balasore, Bhadrak, Cuttack) -->
+    <div>
+      <h3 style="font-size: 1.15rem; margin-bottom: 0.75rem;">Odisha Regional Performance</h3>
+      <div class="city-breakdown-row" id="admin-city-breakdown-grid">
+        <!-- Rendered by admin.js -->
+      </div>
+    </div>
+
+    <!-- Bookings Management Section -->
+    <div>
+      <div class="flex justify-between items-center" style="margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <h2 style="font-size: 1.45rem;">Bookings Dispatch Console</h2>
+          <p style="font-size: 0.88rem; color: var(--text-muted);">Manage real-time customer bookings, technician assignment & safety OTPs.</p>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="filter-group">
+          <select class="form-select" style="max-width: 180px; padding: 0.45rem 0.75rem;" onchange="kwbAdmin.filterCity(this.value)">
+            <option value="">All Odisha Cities</option>
+            <option value="loc-bhubaneswar">Bhubaneswar</option>
+            <option value="loc-balasore">Balasore (Baleswar)</option>
+            <option value="loc-bhadrak">Bhadrak</option>
+            <option value="loc-cuttack">Cuttack</option>
+          </select>
+
+          <select class="form-select" style="max-width: 160px; padding: 0.45rem 0.75rem;" onchange="kwbAdmin.filterStatus(this.value)">
+            <option value="">All Statuses</option>
+            <option value="pending">Pending</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="assigned">Assigned</option>
+            <option value="en_route">En Route</option>
+            <option value="in_progress">In Progress</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Data Table -->
+      <div class="data-table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Booking ID & Slot</th>
+              <th>Customer</th>
+              <th>City / Locality</th>
+              <th>Services</th>
+              <th>Amount</th>
+              <th>Assigned Bhaiya</th>
+              <th>Status</th>
+              <th>Dispatch Actions</th>
+            </tr>
+          </thead>
+          <tbody id="admin-bookings-table-body">
+            <!-- Bookings injected by admin.js -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Emergency Callbacks & Support Desk -->
+    <div style="margin-top: 1rem;">
+      <h3 style="font-size: 1.25rem; margin-bottom: 0.4rem;">Emergency Callbacks & Help Queries</h3>
+      <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1rem;">Customer inquiries submitted via the 15-minute callback trigger.</p>
+      
+      <div id="admin-queries-list" style="display:flex; flex-direction:column; gap:0.75rem;">
+        <!-- Injected by admin.js -->
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/components.js"></script>
+  <script src="/js/admin.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      window.kwbAdmin.init();
+    });
+  </script>
+</body>
+</html>

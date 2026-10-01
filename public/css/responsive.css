@@ -1,0 +1,158 @@
+/* ==========================================================================
+   KAAM WALE BHAIYA (KWB) - RESPONSIVE & MOBILE STYLES
+   ========================================================================== */
+
+/* Mobile Bottom Navigation Bar */
+.mobile-bottom-nav {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  background: #FFFFFF;
+  border-top: 1px solid var(--border-subtle);
+  box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.08);
+  z-index: 1500;
+  justify-content: space-around;
+  align-items: center;
+  padding: 0 0.5rem;
+}
+
+.mobile-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  flex: 1;
+  text-decoration: none;
+  padding: 0.4rem 0;
+  transition: color var(--transition-fast);
+}
+
+.mobile-nav-item.active, .mobile-nav-item:hover {
+  color: var(--primary-dark);
+}
+
+.mobile-nav-icon {
+  font-size: 1.25rem;
+}
+
+/* Floating WhatsApp Button for India */
+.floating-whatsapp-btn {
+  position: fixed;
+  bottom: 80px;
+  right: 20px;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #25D366;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  box-shadow: 0 6px 20px rgba(37, 211, 102, 0.4);
+  z-index: 1400;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  cursor: pointer;
+}
+
+.floating-whatsapp-btn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 8px 25px rgba(37, 211, 102, 0.55);
+}
+
+/* Tablet & Mobile Breakpoints */
+@media (max-width: 992px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+    text-align: center;
+    gap: 2.5rem;
+  }
+
+  .hero-content {
+    align-items: center;
+  }
+
+  .hero-trust-pill {
+    margin: 0 auto;
+  }
+
+  .hero-booking-card {
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .hero-floating-card.card-left {
+    left: 10px;
+  }
+
+  .hero-floating-card.card-right {
+    right: 10px;
+  }
+
+  .header-search-wrapper {
+    display: none; /* Accessible in hero & mobile bar */
+  }
+}
+
+@media (max-width: 768px) {
+  .section {
+    padding: 3rem 0;
+  }
+
+  .mobile-bottom-nav {
+    display: flex;
+  }
+
+  body {
+    padding-bottom: 70px; /* Room for bottom nav */
+  }
+
+  .floating-whatsapp-btn {
+    bottom: 80px;
+    right: 16px;
+    width: 48px;
+    height: 48px;
+    font-size: 1.5rem;
+  }
+
+  .hero-booking-inputs {
+    grid-template-columns: 1fr;
+  }
+
+  .date-pill-group {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
+  .cart-drawer {
+    max-width: 100%;
+  }
+
+  .topbar-content {
+    flex-direction: column;
+    gap: 0.35rem;
+    text-align: center;
+  }
+
+  .tracking-header-card {
+    padding: 1.25rem;
+  }
+
+  .tracking-stepper {
+    padding: 1.5rem 1rem;
+  }
+
+  .step-item {
+    gap: 1rem;
+  }
+
+  .data-table-container {
+    overflow-x: auto;
+  }
+}

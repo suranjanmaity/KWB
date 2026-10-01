@@ -1,0 +1,73 @@
+// Express Server Application for Kaam Wale Bhaiya (KWB)
+require('dotenv').config();
+const express = require('express');
+const cors = require('cors');
+const path = require('path');
+const morgan = require('morgan');
+
+const apiRouter = require('./routes/api');
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+// Middleware
+app.use(cors());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+if (process.env.NODE_ENV !== 'test') {
+  app.use(morgan('dev'));
+}
+
+// Serve static frontend assets
+const publicPath = path.resolve(__dirname, '../public');
+app.use(express.static(publicPath));
+
+// API Routes
+app.use('/api', apiRouter);
+
+// Specific page route helpers
+app.get('/admin', (req, res) => {
+  res.sendFile(path.join(publicPath, 'admin.html'));
+});
+
+app.get('/track', (req, res) => {
+  res.sendFile(path.join(publicPath, 'track.html'));
+});
+
+app.get('/support', (req, res) => {
+  res.sendFile(path.join(publicPath, 'support.html'));
+});
+
+// Fallback for HTML5 client routing (Express 5 compatible)
+app.use((req, res, next) => {
+  if (req.method === 'GET' && !req.path.startsWith('/api')) {
+    return res.sendFile(path.join(publicPath, 'index.html'));
+  }
+  next();
+});
+
+// Error handling middleware
+app.use((err, req, res, next) => {
+  console.error('Unhandled Server Error:', err);
+  res.status(500).json({
+    success: false,
+    message: 'Internal server error',
+    error: process.env.NODE_ENV === 'development' ? err.message : undefined
+  });
+});
+
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`====================================================`);
+    console.log(`🚀 Kaam Wale Bhaiya (KWB) Server is running!`);
+    console.log(`📍 Serving Odisha: Bhubaneswar, Balasore, Bhadrak, Cuttack`);
+    console.log(`🌐 Web App:    http://localhost:${PORT}`);
+    console.log(`📊 Admin:      http://localhost:${PORT}/admin`);
+    console.log(`📦 Track:      http://localhost:${PORT}/track`);
+    console.log(`💬 Support:    http://localhost:${PORT}/support`);
+    console.log(`🔌 API:        http://localhost:${PORT}/api/health`);
+    console.log(`====================================================`);
+  });
+}
+
+module.exports = app;

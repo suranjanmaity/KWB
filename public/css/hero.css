@@ -1,0 +1,344 @@
+/* ==========================================================================
+   KAAM WALE BHAIYA (KWB) - HERO & MASCOT BANNER STYLES
+   Inspired by hero.png: Warm Saffron Glow, Wooden Plaque Sign & Friendly Mascot
+   ========================================================================== */
+
+.hero-section {
+  position: relative;
+  background: radial-gradient(circle at 75% 30%, rgba(245, 158, 11, 0.22) 0%, rgba(254, 243, 199, 0.4) 40%, #FAFAF9 80%);
+  padding: 3.5rem 0 4.5rem 0;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.hero-section::before {
+  content: '';
+  position: absolute;
+  top: -150px;
+  right: -150px;
+  width: 500px;
+  height: 500px;
+  border-radius: 50%;
+  background: rgba(255, 183, 3, 0.2);
+  filter: blur(80px);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: center;
+  gap: 3rem;
+  position: relative;
+  z-index: 1;
+}
+
+/* Left Content Column */
+.hero-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.hero-trust-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 1rem;
+  background: #FFFFFF;
+  border: 1.5px solid rgba(245, 158, 11, 0.4);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-sm);
+  width: fit-content;
+}
+
+.hero-trust-stars {
+  color: #F59E0B;
+  display: flex;
+  gap: 2px;
+}
+
+.hero-trust-text {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.hero-title {
+  font-size: clamp(2.3rem, 4.5vw, 3.6rem);
+  font-weight: 900;
+  color: var(--secondary);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+
+.hero-title .highlight-yellow {
+  color: #D97706;
+  position: relative;
+  display: inline-block;
+}
+
+.hero-title .highlight-yellow::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: 0;
+  width: 100%;
+  height: 10px;
+  background: rgba(245, 158, 11, 0.25);
+  border-radius: 4px;
+  z-index: -1;
+}
+
+.hero-subtitle-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.hero-tagline-odia {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #B45309;
+  font-family: var(--font-family-odia);
+  letter-spacing: 0.2px;
+}
+
+.hero-description {
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+  max-width: 580px;
+  line-height: 1.6;
+}
+
+/* Quick Search Card in Hero */
+.hero-booking-card {
+  background: #FFFFFF;
+  border-radius: var(--radius-xl);
+  padding: 1.25rem 1.5rem;
+  box-shadow: var(--shadow-lg);
+  border: 1.5px solid rgba(245, 158, 11, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 580px;
+}
+
+.hero-booking-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr auto;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.hero-select-city, .hero-search-service {
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-subtle);
+  font-size: 0.92rem;
+  background: var(--bg-main);
+  color: var(--text-main);
+  transition: all var(--transition-fast);
+  width: 100%;
+}
+
+.hero-select-city:focus, .hero-search-service:focus {
+  border-color: var(--primary);
+  background: #FFFFFF;
+  box-shadow: 0 0 0 3px var(--primary-glow);
+}
+
+.hero-perks-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--border-subtle);
+}
+
+.hero-perk-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.hero-perk-icon {
+  color: var(--accent-green);
+  font-weight: 800;
+}
+
+/* Right Mascot Column */
+.hero-mascot-wrapper {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.hero-mascot-card {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  background: #FFFFFF;
+  border-radius: var(--radius-xl);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-xl);
+  border: 3px solid #FEF3C7;
+  overflow: hidden;
+  transition: transform var(--transition-normal);
+}
+
+.hero-mascot-card:hover {
+  transform: translateY(-4px) rotate(0.5deg);
+}
+
+.hero-mascot-image-holder {
+  width: 100%;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  position: relative;
+  background: #FFB703;
+  box-shadow: var(--shadow-wood);
+}
+
+.hero-mascot-image-holder img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+/* Floating Trust Cards */
+.hero-floating-card {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: var(--radius-md);
+  padding: 0.65rem 0.95rem;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  z-index: 2;
+  animation: floatUpDown 4s ease-in-out infinite alternate;
+}
+
+.hero-floating-card.card-left {
+  top: 15%;
+  left: -20px;
+  animation-delay: 0.5s;
+}
+
+.hero-floating-card.card-right {
+  bottom: 12%;
+  right: -20px;
+  animation-delay: 1.5s;
+}
+
+.floating-icon-circle {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+}
+
+.floating-icon-circle.yellow {
+  background: #FEF3C7;
+  color: #B45309;
+}
+
+.floating-icon-circle.green {
+  background: #D1FAE5;
+  color: #065F46;
+}
+
+.floating-card-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.2;
+}
+
+.floating-card-subtitle {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+@keyframes floatUpDown {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-10px);
+  }
+}
+
+/* Odisha Coverage Ribbon */
+.coverage-ribbon {
+  background: var(--secondary);
+  color: #FFFFFF;
+  padding: 1.25rem 0;
+  border-bottom: 2px solid var(--primary);
+}
+
+.coverage-ribbon-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.coverage-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #FEF3C7;
+  white-space: nowrap;
+}
+
+.coverage-cities-list {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.city-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.1);
+  color: #FFFFFF;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.city-pill-btn:hover, .city-pill-btn.active {
+  background: var(--primary);
+  color: var(--secondary);
+  border-color: var(--primary);
+  transform: translateY(-2px);
+  font-weight: 700;
+}
+
+.city-pill-btn .eta-indicator {
+  font-size: 0.72rem;
+  opacity: 0.85;
+}
