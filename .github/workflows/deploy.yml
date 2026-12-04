@@ -62,14 +62,18 @@ jobs:
         run: npm test
 
       - name: Initialize & verify Supabase PostgreSQL schema & seed data
-        if: ${{ secrets.SUPABASE_DB_PASSWORD != '' }}
         env:
           SUPABASE_DB_HOST: ${{ vars.SUPABASE_DB_HOST || 'db.rrjghxwhdxazrzrvzevs.supabase.co' }}
           SUPABASE_DB_PORT: ${{ vars.SUPABASE_DB_PORT || '5432' }}
           SUPABASE_DB_NAME: ${{ vars.SUPABASE_DB_NAME || 'postgres' }}
           SUPABASE_DB_USER: ${{ vars.SUPABASE_DB_USER || 'postgres' }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
-        run: npm run db:setup
+        run: |
+          if [ -n "$SUPABASE_DB_PASSWORD" ]; then
+            npm run db:setup
+          else
+            echo "Skipping Supabase db:setup (SUPABASE_DB_PASSWORD secret not set)."
+          fi
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -158,13 +162,29 @@ jobs:
           cache-from: type=gha
 
       - name: Trigger Render deployment
-        if: ${{ secrets.RENDER_DEPLOY_HOOK_URL != '' }}
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
         run: |
-          curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
-          echo "Triggered Render deployment."
+          if [ -n "$RENDER_DEPLOY_HOOK_URL" ]; then
+            curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"
+            echo "Triggered Render deployment."
+          else
+            echo "Skipping Render deployment (RENDER_DEPLOY_HOOK_URL secret not set)."
+          fi
+
+      - name: Check SSH deployment configuration
+        id: check-ssh
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          if [ -n "$DEPLOY_HOST" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Deploy to VPS / EC2 via SSH
-        if: ${{ secrets.DEPLOY_HOST != '' }}
+        if: steps.check-ssh.outputs.enabled == 'true'
         uses: appleboy/ssh-action@v1.2.0
         env:
           SUPABASE_DB_HOST: ${{ vars.SUPABASE_DB_HOST || 'db.rrjghxwhdxazrzrvzevs.supabase.co' }}
@@ -181,15 +201,8 @@ jobs:
           script: |
             cd ${{ secrets.DEPLOY_PATH || '/var/www/kwb' }}
             git pull origin ${{ github.ref_name }}
-            cat > .env <<EOF
-            NODE_ENV=production
-            PORT=3000
-            SUPABASE_DB_HOST=${SUPABASE_DB_HOST}
-            SUPABASE_DB_PORT=${SUPABASE_DB_PORT}
-            SUPABASE_DB_NAME=${SUPABASE_DB_NAME}
-            SUPABASE_DB_USER=${SUPABASE_DB_USER}
-            SUPABASE_DB_PASSWORD=${SUPABASE_DB_PASSWORD}
-            EOF
+            printf 'NODE_ENV=production\nPORT=3000\nSUPABASE_DB_HOST=%s\nSUPABASE_DB_PORT=%s\nSUPABASE_DB_NAME=%s\nSUPABASE_DB_USER=%s\nSUPABASE_DB_PASSWORD=%s\n' \
+              "$SUPABASE_DB_HOST" "$SUPABASE_DB_PORT" "$SUPABASE_DB_NAME" "$SUPABASE_DB_USER" "$SUPABASE_DB_PASSWORD" > .env
             if [ -f docker-compose.yml ] && command -v docker >/dev/null 2>&1; then
               docker compose up -d --build
             else
