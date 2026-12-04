@@ -3,11 +3,20 @@ const tracking = {
   activeBooking: null,
 
   async init() {
+    const input = document.getElementById('tracking-search-input');
+    if (input) {
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          this.handleSearch();
+        }
+      });
+    }
+
     const urlParams = new URLSearchParams(window.location.search);
     const bookingId = urlParams.get('id');
 
     if (bookingId) {
-      const input = document.getElementById('tracking-search-input');
       if (input) input.value = bookingId;
       await this.trackOrder(bookingId);
     }
@@ -21,8 +30,8 @@ const tracking = {
     }
 
     const query = input.value.trim();
-    if (query.startsWith('KWB-')) {
-      await this.trackOrder(query);
+    if (query.toUpperCase().startsWith('KWB-')) {
+      await this.trackOrder(query.toUpperCase());
     } else {
       await this.searchByPhone(query);
     }

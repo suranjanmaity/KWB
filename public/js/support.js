@@ -76,3 +76,15 @@ const support = {
 };
 
 window.kwbSupport = support;
+
+document.addEventListener('DOMContentLoaded', () => {
+  const pinInput = document.getElementById('pincode-check-input');
+  if (pinInput) {
+    pinInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        window.kwbSupport.checkPincode();
+      }
+    });
+  }
+});

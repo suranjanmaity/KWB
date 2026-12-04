@@ -67,9 +67,10 @@ window.kwbPackers = {
             <span class="badge badge-amber" id="packer-total-count-badge">0 Items</span>
           </div>
 
-          <div style="margin-bottom:0.9rem;">
+          <div style="margin-bottom:0.65rem;">
             <select id="packer-items-select" class="form-select" onchange="kwbPackers.handleItemSelect(this.value)"></select>
           </div>
+          <div id="packer-search-chips" style="display:none; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.85rem;"></div>
 
           <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.75rem;">
             ⚡ Quick Add:
@@ -138,18 +139,50 @@ window.kwbPackers = {
     }
   },
 
-  populateDropdown() {
+  populateDropdown(filterQuery = '') {
     const selectEl = document.getElementById('packer-items-select');
     if (!selectEl) return;
 
+    const q = (filterQuery || '').trim().toLowerCase();
+    const list = q
+      ? this.allPackerItems.filter((it) => `${it.name} ${it.name_odia || ''} ${it.category}`.toLowerCase().includes(q))
+      : this.allPackerItems;
+
     selectEl.innerHTML = `
-      <option value="">➕ Choose an item from the 38-item moving list...</option>
-      ${this.allPackerItems.map(it => `
+      <option value="">${q ? `🔍 ${list.length} matching items for "${filterQuery}"` : '➕ Choose an item from the 38-item moving list...'}</option>
+      ${list.map(it => `
         <option value="${it.id}">
           ${it.icon || '📦'} ${it.name} (${it.name_odia || ''}) - [${it.category}]
         </option>
       `).join('')}
     `;
+  },
+
+  filterBySearch(query) {
+    const q = (query || '').trim().toLowerCase();
+    this.populateDropdown(q);
+
+    const chipsBox = document.getElementById('packer-search-chips');
+    if (!chipsBox) return;
+    if (!q) {
+      chipsBox.style.display = 'none';
+      chipsBox.innerHTML = '';
+      return;
+    }
+
+    const matches = this.allPackerItems.filter((it) =>
+      `${it.name} ${it.name_odia || ''} ${it.category}`.toLowerCase().includes(q)
+    );
+    chipsBox.style.display = 'flex';
+    if (matches.length === 0) {
+      chipsBox.innerHTML = `<span style="font-size:0.82rem; color:var(--text-muted);">No moving items match "${q}". <button type="button" class="btn btn-outline btn-sm btn-pill" onclick="kwbApp.clearSearch()">Clear</button></span>`;
+      return;
+    }
+    chipsBox.innerHTML = matches.slice(0, 12).map((it) => `
+      <button type="button" class="btn btn-outline btn-sm btn-pill" onclick="kwbPackers.handleItemSelect('${it.id}')">
+        + ${it.icon || '📦'} ${it.name}
+      </button>
+    `).join('');
   },
 
   handleItemSelect(itemId) {

@@ -118,16 +118,22 @@ window.kwbLocations = {
       </div>
       <div class="modal-body">
         <div style="margin-bottom:0.9rem;">
-          <input type="text" id="modal-loc-search" class="form-input" placeholder="Search town e.g. Soro, Markona, Betada..." oninput="kwbLocations.filterModalList(this.value)">
+          <input type="text" id="modal-loc-search" class="form-input" placeholder="Search town, area or pincode (e.g. Soro, 756045)..." oninput="kwbLocations.filterModalList(this.value)">
         </div>
         <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(135px, 1fr)); gap:0.65rem; max-height:55vh; overflow-y:auto; padding-right:4px;" id="modal-locations-grid">
-          ${this.allLocations.map(loc => `
-            <div class="card location-picker-card" style="padding:0.75rem; cursor:pointer; border:${loc.id === window.kwbState.selectedCity.id ? '2px solid var(--navy-primary)' : '1px solid var(--border-subtle)'}; background:${loc.id === window.kwbState.selectedCity.id ? '#EAF2FF' : '#FFFFFF'};" onclick="kwbLocations.handleCityChange('${loc.id}'); kwbUi.closeModal();" data-name="${loc.city_name.toLowerCase()}">
+          ${this.allLocations.map(loc => {
+            const searchHay = [loc.city_name, loc.city_name_odia || '', loc.city_name_hindi || '', ...(loc.popular_areas || []), ...(loc.pincodes || [])].join(' ').toLowerCase();
+            return `
+            <div class="card location-picker-card" style="padding:0.75rem; cursor:pointer; border:${loc.id === window.kwbState.selectedCity.id ? '2px solid var(--navy-primary)' : '1px solid var(--border-subtle)'}; background:${loc.id === window.kwbState.selectedCity.id ? '#EAF2FF' : '#FFFFFF'};" onclick="kwbLocations.handleCityChange('${loc.id}'); kwbUi.closeModal();" data-search="${searchHay.replace(/"/g, '&quot;')}">
               <div style="font-weight:800; font-size:0.92rem; color:var(--navy-primary);">📍 ${loc.city_name}</div>
               <div style="font-size:0.78rem; color:var(--primary-dark); font-family:var(--font-family-odia); margin-top:0.15rem;">${loc.city_name_odia || ''}</div>
               <div style="font-size:0.7rem; color:var(--text-muted); margin-top:0.35rem;">⚡ ~${loc.average_eta_minutes || 25}m arrival</div>
             </div>
-          `).join('')}
+          `;
+          }).join('')}
+        </div>
+        <div id="modal-loc-empty" style="display:none; text-align:center; padding:1.25rem; color:var(--text-muted); font-size:0.86rem;">
+          No Odisha hub matched your search.
         </div>
       </div>
     `;
@@ -136,9 +142,14 @@ window.kwbLocations = {
 
   filterModalList(query) {
     const q = (query || '').toLowerCase().trim();
+    let visible = 0;
     document.querySelectorAll('#modal-locations-grid .location-picker-card').forEach(card => {
-      const name = card.getAttribute('data-name') || '';
-      card.style.display = (!q || name.includes(q)) ? 'block' : 'none';
+      const hay = card.getAttribute('data-search') || '';
+      const match = !q || hay.includes(q);
+      card.style.display = match ? 'block' : 'none';
+      if (match) visible += 1;
     });
+    const emptyEl = document.getElementById('modal-loc-empty');
+    if (emptyEl) emptyEl.style.display = visible === 0 ? 'block' : 'none';
   }
 };

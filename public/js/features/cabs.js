@@ -147,6 +147,49 @@ window.kwbCabs = {
     this.calculateFare();
   },
 
+  filterBySearch(query) {
+    const q = (query || '').trim().toLowerCase();
+    const catContainer = document.getElementById('cab-categories-container');
+    let visibleCats = 0;
+
+    if (catContainer) {
+      catContainer.querySelectorAll('.cab-pastel-card').forEach((card) => {
+        const text = card.textContent.toLowerCase();
+        const match = !q || text.includes(q);
+        card.style.display = match ? 'flex' : 'none';
+        if (match) visibleCats += 1;
+      });
+    }
+
+    const list = document.getElementById('cab-vehicles-list');
+    if (list) {
+      let visibleVehicles = 0;
+      list.querySelectorAll('.cab-vehicle-card').forEach((card) => {
+        const text = card.textContent.toLowerCase();
+        const match = !q || text.includes(q);
+        card.style.display = match ? 'flex' : 'none';
+        if (match) visibleVehicles += 1;
+      });
+
+      let emptyEl = document.getElementById('cabs-search-empty');
+      if (q && visibleCats === 0 && visibleVehicles === 0) {
+        if (!emptyEl) {
+          emptyEl = document.createElement('div');
+          emptyEl.id = 'cabs-search-empty';
+          emptyEl.style.cssText = 'text-align:center; padding:1.5rem; background:#FFFFFF; border:1px dashed var(--border-subtle); border-radius:var(--radius-lg); margin-bottom:1rem;';
+          list.prepend(emptyEl);
+        }
+        emptyEl.innerHTML = `
+          <div style="font-weight:800; color:var(--navy-primary);">No matching cabs or drivers found</div>
+          <button type="button" class="btn btn-outline btn-sm btn-pill" style="margin-top:0.65rem;" onclick="kwbApp.clearSearch()">Clear Search</button>
+        `;
+        emptyEl.style.display = 'block';
+      } else if (emptyEl) {
+        emptyEl.style.display = 'none';
+      }
+    }
+  },
+
   handleLocationChange(locId) {
     this.selectedCabLocation = locId;
     this.filterVehicles();

@@ -212,13 +212,17 @@ window.kwbLayout = {
     root.innerHTML = `
       <section class="app-search-bar-section" id="home-top">
         <div class="container">
-          <div class="app-search-box">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2.4"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            <input type="text" class="app-search-input" placeholder="${placeholder}" data-i18n-placeholder="${placeholderKey}" id="header-search-input">
-            ${activePage !== 'home' ? `<a href="/" class="btn btn-sm btn-outline btn-pill" style="padding:0.35rem 0.7rem; font-size:0.75rem;" data-i18n="nav.backHome">← Home</a>` : ''}
-            <button class="btn btn-sm btn-outline btn-pill" onclick="kwbLocations.openLocationModal()" style="padding:0.35rem 0.7rem; font-size:0.75rem;">
-              📍 <span class="current-city-label">Soro</span>
-            </button>
+          <div class="app-search-wrapper">
+            <div class="app-search-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2.4"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="text" class="app-search-input" placeholder="${placeholder}" data-i18n-placeholder="${placeholderKey}" id="header-search-input" autocomplete="off">
+              <button type="button" class="app-search-clear-btn" id="header-search-clear-btn" title="Clear search" aria-label="Clear search" onclick="kwbApp.clearSearch()">✕</button>
+              ${activePage !== 'home' ? `<a href="/" class="btn btn-sm btn-outline btn-pill" style="padding:0.35rem 0.7rem; font-size:0.75rem;" data-i18n="nav.backHome">← Home</a>` : ''}
+              <button class="btn btn-sm btn-outline btn-pill" onclick="kwbLocations.openLocationModal()" style="padding:0.35rem 0.7rem; font-size:0.75rem;">
+                📍 <span class="current-city-label">Soro</span>
+              </button>
+            </div>
+            <div class="app-search-dropdown" id="header-search-dropdown" role="listbox" aria-label="Search suggestions"></div>
           </div>
         </div>
       </section>

@@ -363,16 +363,17 @@ window.kwbHome = {
 
   filterServices() {
     let filtered = [...this.allServices];
-    if (window.kwbState.activeCategory && window.kwbState.activeCategory !== 'all') {
+    const q = (window.kwbState.searchQuery || '').trim().toLowerCase();
+
+    if (!q && window.kwbState.activeCategory && window.kwbState.activeCategory !== 'all') {
       filtered = filtered.filter(s => s.category_id === window.kwbState.activeCategory);
     }
-    if (window.kwbState.searchQuery) {
-      const q = window.kwbState.searchQuery.toLowerCase();
-      filtered = filtered.filter(s =>
-        s.name.toLowerCase().includes(q) ||
-        (s.name_odia && s.name_odia.includes(q)) ||
-        (s.short_description && s.short_description.toLowerCase().includes(q))
-      );
+    if (q) {
+      filtered = filtered.filter(s => {
+        const inclusions = Array.isArray(s.inclusions) ? s.inclusions.join(' ') : '';
+        const hay = `${s.name} ${s.name_odia || ''} ${s.short_description || ''} ${inclusions}`.toLowerCase();
+        return hay.includes(q);
+      });
     }
     this.renderServices(filtered);
   },
@@ -386,7 +387,8 @@ window.kwbHome = {
         <div style="grid-column: 1 / -1; text-align: center; padding: 2.5rem; background:#FFFFFF; border-radius:var(--radius-lg); border: 1px dashed var(--border-subtle);">
           <div style="font-size:2rem; margin-bottom:0.4rem;">🔍</div>
           <h3>No matching services</h3>
-          <p style="color:var(--text-muted); margin-top:0.25rem;">Try searching AC, Fridge, Cab, or Packers above.</p>
+          <p style="color:var(--text-muted); margin-top:0.25rem; margin-bottom:1rem;">Try searching AC, Fridge, Cab, or Packers above.</p>
+          <button type="button" class="btn btn-outline btn-sm btn-pill" onclick="kwbApp.clearSearch()">Clear Search</button>
         </div>
       `;
       return;

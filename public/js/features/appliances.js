@@ -102,10 +102,34 @@ window.kwbAppliances = {
 
   filterBySearch(query) {
     const q = (query || '').trim().toLowerCase();
-    document.querySelectorAll('#home-appliances-grid .appliance-pastel-card').forEach(card => {
+    const grid = document.getElementById('home-appliances-grid');
+    if (!grid) return;
+
+    let visibleCount = 0;
+    grid.querySelectorAll('.appliance-pastel-card').forEach(card => {
       const name = (card.getAttribute('data-service-name') || '').toLowerCase();
-      card.style.display = (!q || name.includes(q)) ? 'flex' : 'none';
+      const match = !q || name.includes(q);
+      card.style.display = match ? 'flex' : 'none';
+      if (match) visibleCount += 1;
     });
+
+    let emptyEl = document.getElementById('appliances-search-empty');
+    if (visibleCount === 0) {
+      if (!emptyEl) {
+        emptyEl = document.createElement('div');
+        emptyEl.id = 'appliances-search-empty';
+        emptyEl.style.cssText = 'grid-column:1 / -1; text-align:center; padding:2rem; background:#F8FAFC; border:1px dashed var(--border-subtle); border-radius:var(--radius-lg);';
+        grid.appendChild(emptyEl);
+      }
+      emptyEl.innerHTML = `
+        <div style="font-size:1.8rem; margin-bottom:0.35rem;">🔍</div>
+        <div style="font-weight:800; color:var(--navy-primary);">No matching appliance services found</div>
+        <button type="button" class="btn btn-outline btn-sm btn-pill" style="margin-top:0.75rem;" onclick="kwbApp.clearSearch()">Show All 9 Appliances</button>
+      `;
+      emptyEl.style.display = 'block';
+    } else if (emptyEl) {
+      emptyEl.style.display = 'none';
+    }
   },
 
   openRequestModal(serviceName) {
