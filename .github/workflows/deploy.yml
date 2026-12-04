@@ -75,13 +75,19 @@ jobs:
           SUPABASE_DB_USER: ${{ vars.SUPABASE_DB_USER || 'postgres' }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
         run: |
-          docker run -d --name kwb-smoke -p 3000:3000 \
-            -e SUPABASE_DB_HOST \
-            -e SUPABASE_DB_PORT \
-            -e SUPABASE_DB_NAME \
-            -e SUPABASE_DB_USER \
-            -e SUPABASE_DB_PASSWORD \
-            kwb-app:${{ github.sha }}
+          if [ -n "$SUPABASE_DB_PASSWORD" ]; then
+            docker run -d --name kwb-smoke -p 3000:3000 \
+              -e SUPABASE_DB_HOST \
+              -e SUPABASE_DB_PORT \
+              -e SUPABASE_DB_NAME \
+              -e SUPABASE_DB_USER \
+              -e SUPABASE_DB_PASSWORD \
+              kwb-app:${{ github.sha }}
+          else
+            docker run -d --name kwb-smoke -p 3000:3000 \
+              -e DB_CLIENT=sqlite \
+              kwb-app:${{ github.sha }}
+          fi
           trap 'docker rm -f kwb-smoke' EXIT
           for i in $(seq 1 15); do
             if curl -fsS http://localhost:3000/api/health; then

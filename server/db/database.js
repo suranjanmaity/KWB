@@ -3,20 +3,24 @@ const path = require('path');
 const fs = require('fs');
 const seedData = require('../seeds/seedData');
 
-const hasPostgresConfig = Boolean(process.env.DATABASE_URL || process.env.SUPABASE_DB_PASSWORD);
+const hasEnvKey = (key) => Object.prototype.hasOwnProperty.call(process.env, key);
 
 let pool = null;
 let sqliteDb = null;
 let initPromise = null;
 
 function isPostgres() {
-  return hasPostgresConfig;
+  if (process.env.DB_CLIENT === 'sqlite') return false;
+  if (process.env.DB_CLIENT === 'postgres') return true;
+  if (process.env.NODE_ENV === 'production') return true;
+  if (hasEnvKey('DATABASE_URL') || hasEnvKey('SUPABASE_DB_PASSWORD')) return true;
+  return false;
 }
 
 function getPostgresConfig() {
-  if (process.env.DATABASE_URL) {
+  if (process.env.DATABASE_URL && process.env.DATABASE_URL.trim()) {
     return {
-      connectionString: process.env.DATABASE_URL,
+      connectionString: process.env.DATABASE_URL.trim(),
       ssl: process.env.DB_SSL === 'false' ? false : { rejectUnauthorized: false },
       max: parseInt(process.env.DB_POOL_MAX || '10', 10),
       idleTimeoutMillis: 30000,
@@ -24,12 +28,19 @@ function getPostgresConfig() {
     };
   }
 
+  const password = process.env.SUPABASE_DB_PASSWORD ? process.env.SUPABASE_DB_PASSWORD.trim() : '';
+  if (!password) {
+    throw new Error(
+      'Database configuration error: SUPABASE_DB_PASSWORD (or DATABASE_URL) is missing or empty. Cannot connect to Supabase PostgreSQL.'
+    );
+  }
+
   return {
     host: process.env.SUPABASE_DB_HOST || 'db.rrjghxwhdxazrzrvzevs.supabase.co',
     port: parseInt(process.env.SUPABASE_DB_PORT || '5432', 10),
     database: process.env.SUPABASE_DB_NAME || 'postgres',
     user: process.env.SUPABASE_DB_USER || 'postgres',
-    password: process.env.SUPABASE_DB_PASSWORD,
+    password,
     ssl: process.env.DB_SSL === 'false' ? false : { rejectUnauthorized: false },
     max: parseInt(process.env.DB_POOL_MAX || '10', 10),
     idleTimeoutMillis: 30000,
