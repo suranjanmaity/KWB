@@ -1,18 +1,19 @@
 /* ==========================================================================
-   KAAM WALE BHAIYA (KWB) - RESPONSIVE & MOBILE STYLES
+   KAAM WALE BHAIYA (KWB) - RESPONSIVE & MOBILE-FIRST STYLES
+   Matches Reference 3-Tab Bottom Navigation & Responsive Web Breakpoints
    ========================================================================== */
 
-/* Mobile Bottom Navigation Bar */
+/* 3-Tab Mobile Bottom Navigation Bar (Home, Customer Rating & Reviews, My Orders) */
 .mobile-bottom-nav {
   display: none;
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
-  height: 64px;
+  height: 66px;
   background: #FFFFFF;
-  border-top: 1px solid var(--border-subtle);
-  box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.08);
+  border-top: 1px solid #E2E8F0;
+  box-shadow: 0 -4px 20px rgba(13, 43, 91, 0.08);
   z-index: 1500;
   justify-content: space-around;
   align-items: center;
@@ -25,85 +26,116 @@
   align-items: center;
   justify-content: center;
   gap: 3px;
-  color: var(--text-muted);
+  color: #64748B;
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 600;
   flex: 1;
+  height: 100%;
   text-decoration: none;
-  padding: 0.4rem 0;
+  position: relative;
   transition: color var(--transition-fast);
+  cursor: pointer;
 }
 
-.mobile-nav-item.active, .mobile-nav-item:hover {
-  color: var(--primary-dark);
+.mobile-nav-item.active {
+  color: #1D4ED8;
+  font-weight: 800;
+}
+
+.mobile-nav-item.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 54px;
+  height: 3.5px;
+  background: #1D4ED8;
+  border-radius: 3px 3px 0 0;
 }
 
 .mobile-nav-icon {
-  font-size: 1.25rem;
+  font-size: 1.3rem;
+  line-height: 1;
 }
 
-/* Floating WhatsApp Button for India */
+/* Floating WhatsApp Button */
 .floating-whatsapp-btn {
   position: fixed;
-  bottom: 80px;
-  right: 20px;
-  width: 54px;
-  height: 54px;
+  bottom: 82px;
+  right: 16px;
+  width: 50px;
+  height: 50px;
   border-radius: 50%;
   background: #25D366;
   color: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.8rem;
+  font-size: 1.6rem;
   box-shadow: 0 6px 20px rgba(37, 211, 102, 0.4);
   z-index: 1400;
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
-  cursor: pointer;
+  transition: transform var(--transition-fast);
+  text-decoration: none;
 }
 
 .floating-whatsapp-btn:hover {
-  transform: scale(1.1);
-  box-shadow: 0 8px 25px rgba(37, 211, 102, 0.55);
+  transform: scale(1.08);
 }
 
-/* Tablet & Mobile Breakpoints */
-@media (max-width: 992px) {
-  .hero-grid {
+/* Tablet Breakpoints */
+@media (max-width: 1024px) {
+  .desktop-nav-links {
+    display: none;
+  }
+
+  .cab-vehicles-showcase-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .movers-features-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .hero-slide {
     grid-template-columns: 1fr;
-    text-align: center;
-    gap: 2.5rem;
+    min-height: auto;
   }
 
-  .hero-content {
-    align-items: center;
+  .hero-slide-content {
+    padding: 1.35rem 1.25rem;
   }
 
-  .hero-trust-pill {
+  .hero-slide-media {
+    min-height: 170px;
+    max-height: 200px;
+  }
+
+  .feature-hero-overlay {
+    max-width: 75%;
+    padding: 1.35rem;
+  }
+
+  .location-route-inputs {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+
+  .route-arrow-badge {
     margin: 0 auto;
-  }
-
-  .hero-booking-card {
-    margin: 0 auto;
-    width: 100%;
-  }
-
-  .hero-floating-card.card-left {
-    left: 10px;
-  }
-
-  .hero-floating-card.card-right {
-    right: 10px;
-  }
-
-  .header-search-wrapper {
-    display: none; /* Accessible in hero & mobile bar */
+    transform: rotate(90deg);
   }
 }
 
+/* Mobile Breakpoints (Phones <= 768px) */
 @media (max-width: 768px) {
+  .container {
+    padding-left: 0.9rem;
+    padding-right: 0.9rem;
+  }
+
   .section {
-    padding: 3rem 0;
+    padding: 1.75rem 0;
   }
 
   .mobile-bottom-nav {
@@ -111,48 +143,223 @@
   }
 
   body {
-    padding-bottom: 70px; /* Room for bottom nav */
+    padding-bottom: 76px;
   }
 
-  .floating-whatsapp-btn {
-    bottom: 80px;
-    right: 16px;
-    width: 48px;
-    height: 48px;
-    font-size: 1.5rem;
+  /* Compact App Header on Mobile (matches Reference Top Bar) */
+  .site-header {
+    height: 66px;
   }
 
-  .hero-booking-inputs {
-    grid-template-columns: 1fr;
+  .header-main {
+    height: 66px;
+    gap: 0.4rem;
   }
 
-  .date-pill-group {
-    grid-template-columns: 1fr 1fr 1fr;
+  .brand-avatar-badge {
+    width: 38px;
+    height: 38px;
+  }
+
+  .menu-bars-badge {
+    display: none;
+  }
+
+  .brand-wordmark-navy {
+    font-size: 1.12rem;
+  }
+
+  .brand-wordmark-bhaiya {
+    font-size: 1.08rem;
+  }
+
+  .brand-tagline-center {
+    font-size: 0.64rem;
+  }
+
+  .brand-tagline-center::before,
+  .brand-tagline-center::after {
+    width: 10px;
+  }
+
+  .location-selector-btn,
+  .lang-switcher,
+  .cart-btn-indicator {
+    display: none; /* Accessible in drawer, location strip & My Orders tab */
+  }
+
+  /* 3 Pillar Cards stay 3 columns or compact mobile cards just like screenshot 16.41.03 */
+  .pillars-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.55rem;
+  }
+
+  .pillar-card {
+    padding: 0.7rem 0.55rem;
+    min-height: 215px;
+    border-radius: var(--radius-md);
+  }
+
+  .pillar-visual {
+    height: 82px;
+    margin-bottom: 0.45rem;
+  }
+
+  .pillar-title {
+    font-size: 0.84rem;
+  }
+
+  .pillar-subtitle {
+    font-size: 0.68rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .pillar-rate-tag {
+    display: none;
+  }
+
+  .pillar-arrow-btn {
+    width: 28px;
+    height: 28px;
+    font-size: 0.85rem;
+    margin: 0 auto;
+  }
+
+  /* 4-column Trust Strip stays 4 columns cleanly on mobile */
+  .trust-strip-card {
+    padding: 0.75rem 0.2rem;
+  }
+
+  .trust-strip-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 0.95rem;
+  }
+
+  .trust-strip-label {
+    font-size: 0.68rem;
+  }
+
+  /* 9 Home Appliances Grid -> 2 columns on mobile (reference 16.40.10) */
+  .appliance-services-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.7rem;
+  }
+
+  .appliance-pastel-card {
+    padding: 0.75rem;
+    min-height: 155px;
+  }
+
+  .appliance-visual-stage {
+    height: 70px;
+    margin-bottom: 0.5rem;
+  }
+
+  .appliance-visual-stage img,
+  .appliance-visual-stage svg {
+    max-height: 66px;
+  }
+
+  .wrench-badge-circle {
+    width: 28px;
+    height: 28px;
+    font-size: 0.78rem;
+  }
+
+  .appliance-card-title {
+    font-size: 0.84rem;
+  }
+
+  /* Travel Cab 5 Cards -> Horizontal Scroll / 2-3 col grid */
+  .cab-vehicles-showcase-grid {
+    display: flex;
+    overflow-x: auto;
+    gap: 0.65rem;
+    padding-bottom: 0.35rem;
+    scrollbar-width: none;
+  }
+
+  .cab-vehicles-showcase-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cab-pastel-card {
+    min-width: 132px;
+    flex-shrink: 0;
+  }
+
+  .feature-hero-banner {
+    min-height: 165px;
+  }
+
+  .feature-hero-overlay {
+    max-width: 100%;
+    padding: 1rem;
+  }
+
+  .appliances-banner .feature-hero-gradient,
+  .cabs-banner .feature-hero-gradient,
+  .movers-banner .feature-hero-gradient {
+    background: linear-gradient(90deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.82) 55%, rgba(255,255,255,0.4) 100%);
+  }
+
+  .movers-features-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.65rem;
+  }
+
+  .packer-shifting-box,
+  .cab-filter-card {
+    padding: 1rem;
+  }
+
+  .packer-selected-table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  /* Bottom Sheet Modals on Mobile */
+  .modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .modal-container {
+    max-width: 100%;
+    width: 100%;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    max-height: 92vh;
+    animation: slideUpBottomSheet 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes slideUpBottomSheet {
+    from { opacity: 0; transform: translateY(100%); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .modal-header {
+    padding: 1rem 1.15rem;
+    position: sticky;
+    top: 0;
+    background: #FFFFFF;
+    z-index: 10;
+  }
+
+  .modal-body {
+    padding: 1.15rem;
+  }
+
+  .form-input, .form-select, .form-textarea {
+    font-size: 1rem; /* Prevents iOS auto-zoom */
+    padding: 0.8rem 0.9rem;
   }
 
   .cart-drawer {
     max-width: 100%;
   }
 
-  .topbar-content {
-    flex-direction: column;
-    gap: 0.35rem;
-    text-align: center;
-  }
-
-  .tracking-header-card {
-    padding: 1.25rem;
-  }
-
-  .tracking-stepper {
-    padding: 1.5rem 1rem;
-  }
-
-  .step-item {
-    gap: 1rem;
-  }
-
-  .data-table-container {
-    overflow-x: auto;
+  .need-help-navy-banner {
+    padding: 1.15rem;
   }
 }

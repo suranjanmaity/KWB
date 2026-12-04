@@ -1,5 +1,5 @@
 -- Kaam Wale Bhaiya (KWB) Database Schema
--- Optimized for Odisha Home Services Marketplace
+-- Optimized for Odisha Home Services, Travel Cabs & Packers & Movers Marketplace
 
 -- 1. Locations Table
 CREATE TABLE IF NOT EXISTS locations (
@@ -13,6 +13,9 @@ CREATE TABLE IF NOT EXISTS locations (
     popular_areas TEXT NOT NULL, -- JSON array of locality names
     partner_count INTEGER DEFAULT 25,
     average_eta_minutes INTEGER DEFAULT 45,
+    transportation_charge_per_km REAL DEFAULT 15,
+    latitude REAL,
+    longitude REAL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -54,7 +57,37 @@ CREATE TABLE IF NOT EXISTS services (
     FOREIGN KEY (category_id) REFERENCES categories (id)
 );
 
--- 4. Technicians / Kaamdar Bhaiyas Table
+-- 4. Travel Cab Vehicles Table
+CREATE TABLE IF NOT EXISTS cab_vehicles (
+    id TEXT PRIMARY KEY,
+    category_id TEXT NOT NULL,
+    vehicle_model TEXT NOT NULL,
+    vehicle_number TEXT NOT NULL,
+    location_id TEXT NOT NULL,
+    location_name TEXT NOT NULL,
+    seating_capacity INTEGER NOT NULL,
+    rate_per_km REAL DEFAULT 15,
+    base_fare REAL DEFAULT 50,
+    driver_name TEXT NOT NULL,
+    driver_phone TEXT NOT NULL,
+    driver_rating REAL DEFAULT 4.9,
+    photo_url TEXT,
+    is_available INTEGER DEFAULT 1,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 5. Packer Items Catalog Table
+CREATE TABLE IF NOT EXISTS packer_items (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    name_odia TEXT,
+    category TEXT NOT NULL,
+    volume_cft REAL DEFAULT 5,
+    approx_weight_kg REAL DEFAULT 10,
+    icon TEXT DEFAULT '📦'
+);
+
+-- 6. Technicians / Kaamdar Bhaiyas Table
 CREATE TABLE IF NOT EXISTS technicians (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
@@ -71,7 +104,7 @@ CREATE TABLE IF NOT EXISTS technicians (
     FOREIGN KEY (city_id) REFERENCES locations (id)
 );
 
--- 5. Coupons Table
+-- 7. Coupons Table
 CREATE TABLE IF NOT EXISTS coupons (
     code TEXT PRIMARY KEY,
     discount_type TEXT NOT NULL, -- 'percentage' | 'fixed'
@@ -83,7 +116,7 @@ CREATE TABLE IF NOT EXISTS coupons (
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
--- 6. Bookings Table
+-- 8. Bookings Table
 CREATE TABLE IF NOT EXISTS bookings (
     id TEXT PRIMARY KEY,
     customer_name TEXT NOT NULL,
@@ -116,21 +149,21 @@ CREATE TABLE IF NOT EXISTS bookings (
     FOREIGN KEY (assigned_technician_id) REFERENCES technicians (id)
 );
 
--- 7. Queries / Callback Requests Table
+-- 9. Queries / Callback Requests Table
 CREATE TABLE IF NOT EXISTS queries (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
     phone TEXT NOT NULL,
     city TEXT NOT NULL,
     service_needed TEXT,
-    query_type TEXT DEFAULT 'general_inquiry', -- general_inquiry, emergency_callback, quote_request, complaint
+    query_type TEXT DEFAULT 'general_inquiry', -- general_inquiry, emergency_callback, quote_request, appliance_request, cab_request, packer_request
     message TEXT NOT NULL,
     status TEXT DEFAULT 'open', -- open, contacted, resolved
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
--- 8. Customer Reviews Table
+-- 10. Customer Reviews Table
 CREATE TABLE IF NOT EXISTS reviews (
     id TEXT PRIMARY KEY,
     booking_id TEXT,
@@ -150,3 +183,5 @@ CREATE INDEX IF NOT EXISTS idx_bookings_status ON bookings (status);
 CREATE INDEX IF NOT EXISTS idx_bookings_city ON bookings (city_id);
 CREATE INDEX IF NOT EXISTS idx_technicians_city ON technicians (city_id);
 CREATE INDEX IF NOT EXISTS idx_queries_status ON queries (status);
+CREATE INDEX IF NOT EXISTS idx_cab_vehicles_location ON cab_vehicles (location_id);
+CREATE INDEX IF NOT EXISTS idx_cab_vehicles_category ON cab_vehicles (category_id);

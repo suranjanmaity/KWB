@@ -1,4 +1,4 @@
-// UI Component Renderers for Kaam Wale Bhaiya
+// Shared UI Card Renderers & Toast Notification Helper
 const components = {
   // Category card renderer
   renderCategoryCard(cat, isActive = false) {
@@ -10,7 +10,9 @@ const components = {
       hammer: '🔨',
       'paint-bucket': '🎨',
       'shield-check': '🛡️',
-      truck: '🚚'
+      truck: '🚚',
+      car: '🚖',
+      wrench: '🔧'
     };
     const iconEmoji = iconMap[cat.icon] || '🔧';
 
@@ -19,7 +21,7 @@ const components = {
         ${cat.discount_badge ? `<div class="category-discount-pill">${cat.discount_badge}</div>` : ''}
         <div class="category-icon-bubble">${iconEmoji}</div>
         <div class="category-title">${cat.name}</div>
-        <div class="category-title-odia">${cat.name_odia}</div>
+        <div class="category-title-odia">${cat.name_odia || ''}</div>
       </div>
     `;
   },
@@ -30,7 +32,7 @@ const components = {
     const hasDiscount = srv.original_price > srv.price;
     const discountPercent = hasDiscount ? Math.round(((srv.original_price - srv.price) / srv.original_price) * 100) : 0;
 
-    const inclusionsPreview = (srv.inclusions || []).slice(0, 3).map(inc => `
+    const inclusionsPreview = (srv.inclusions || []).slice(0, 2).map(inc => `
       <li>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
         <span>${inc}</span>
@@ -46,9 +48,9 @@ const components = {
         <div class="service-card-body">
           <div class="service-meta-row">
             <span class="rating-star-pill">★ ${srv.rating}</span>
-            <span>(${srv.review_count || 120} reviews)</span>
+            <span>(${srv.review_count || 120})</span>
             <span>•</span>
-            <span>⏱️ ${srv.duration_minutes} mins</span>
+            <span>⏱️ ${srv.duration_minutes}m</span>
           </div>
 
           <h3 class="service-card-title">${srv.name}</h3>
@@ -65,14 +67,14 @@ const components = {
               ${hasDiscount ? `
                 <div class="flex items-center gap-1">
                   <span class="price-original">₹${srv.original_price}</span>
-                  <span class="badge badge-amber" style="font-size:0.68rem; padding: 1px 4px;">${discountPercent}% OFF</span>
+                  <span class="badge badge-amber" style="font-size:0.66rem; padding: 1px 5px;">${discountPercent}% OFF</span>
                 </div>
               ` : ''}
             </div>
 
             <div class="service-action-slot">
               ${qty === 0 ? `
-                <button class="btn btn-outline btn-sm btn-pill add-to-cart-btn" data-id="${srv.id}" style="font-weight: 700;">
+                <button class="btn btn-primary btn-sm btn-pill add-to-cart-btn" data-id="${srv.id}">
                   ADD +
                 </button>
               ` : `
@@ -92,14 +94,14 @@ const components = {
   // Service Detail Modal View
   renderServiceDetailModal(srv) {
     const inclusionsHtml = (srv.inclusions || []).map(inc => `
-      <li style="display:flex; gap:0.5rem; margin-bottom:0.5rem;">
+      <li style="display:flex; gap:0.5rem; margin-bottom:0.45rem;">
         <span style="color:#10B981; font-weight:bold;">✓</span>
         <span>${inc}</span>
       </li>
     `).join('');
 
     const exclusionsHtml = (srv.exclusions || []).map(exc => `
-      <li style="display:flex; gap:0.5rem; margin-bottom:0.5rem; color:#64748B;">
+      <li style="display:flex; gap:0.5rem; margin-bottom:0.45rem; color:#64748B;">
         <span style="color:#EF4444; font-weight:bold;">✕</span>
         <span>${exc}</span>
       </li>
@@ -109,31 +111,31 @@ const components = {
       <div class="modal-header">
         <div>
           <h3 class="modal-title">${srv.name}</h3>
-          <div style="font-family: var(--font-family-odia); color: var(--primary-dark); font-size: 0.95rem;">${srv.name_odia}</div>
+          <div style="font-family: var(--font-family-odia); color: var(--primary-dark); font-size: 0.9rem;">${srv.name_odia || ''}</div>
         </div>
         <button class="modal-close-btn" onclick="kwbUi.closeModal()">✕</button>
       </div>
       <div class="modal-body">
-        <div style="height: 200px; border-radius: var(--radius-md); overflow: hidden; margin-bottom: 1.25rem;">
+        <div style="height: 185px; border-radius: var(--radius-md); overflow: hidden; margin-bottom: 1.15rem;">
           <img src="${srv.image_url}" alt="${srv.name}" style="width:100%; height:100%; object-fit:cover;">
         </div>
 
         <div class="flex items-center justify-between" style="margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-subtle);">
           <div>
-            <span style="font-size: 1.5rem; font-weight: 800;">₹${srv.price}</span>
+            <span style="font-size: 1.45rem; font-weight: 800; color:var(--navy-primary);">₹${srv.price}</span>
             ${srv.original_price > srv.price ? `<span style="text-decoration: line-through; color: var(--text-muted); margin-left: 0.5rem;">₹${srv.original_price}</span>` : ''}
           </div>
-          <div class="badge badge-green">🛡️ ${srv.warranty_days}-Day Doorstep Guarantee</div>
+          <div class="badge badge-green">🛡️ ${srv.warranty_days}-Day Guarantee</div>
         </div>
 
-        <h4 style="margin-bottom: 0.5rem; font-size: 1rem;">What is Included:</h4>
-        <ul style="margin-bottom: 1.25rem; font-size: 0.9rem;">
+        <h4 style="margin-bottom: 0.5rem; font-size: 0.96rem;">What is Included:</h4>
+        <ul style="margin-bottom: 1.1rem; font-size: 0.88rem;">
           ${inclusionsHtml}
         </ul>
 
         ${exclusionsHtml ? `
-          <h4 style="margin-bottom: 0.5rem; font-size: 1rem;">What is NOT Included:</h4>
-          <ul style="margin-bottom: 1.25rem; font-size: 0.9rem;">
+          <h4 style="margin-bottom: 0.5rem; font-size: 0.96rem;">What is NOT Included:</h4>
+          <ul style="margin-bottom: 1rem; font-size: 0.88rem;">
             ${exclusionsHtml}
           </ul>
         ` : ''}

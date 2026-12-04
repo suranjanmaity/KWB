@@ -136,7 +136,63 @@ const api = {
     return res.json();
   },
 
-  // 8. Admin Analytics
+  // 8. Travel Cab Services
+  async getCabCategories() {
+    const res = await fetch(`${API_BASE}/cabs/categories`);
+    return res.json();
+  },
+
+  async getCabVehicles(locationId, categoryId) {
+    const params = new URLSearchParams();
+    if (locationId) params.append('location_id', locationId);
+    if (categoryId) params.append('category_id', categoryId);
+    const res = await fetch(`${API_BASE}/cabs/vehicles?${params.toString()}`);
+    return res.json();
+  },
+
+  async calculateCabFare(pickupLocationId, dropLocationId, categoryId) {
+    const res = await fetch(`${API_BASE}/cabs/fare`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        pickup_location_id: pickupLocationId,
+        drop_location_id: dropLocationId,
+        category_id: categoryId
+      })
+    });
+    return res.json();
+  },
+
+  // 9. Packers & Movers
+  async getPackerItems() {
+    const res = await fetch(`${API_BASE}/packers/items`);
+    return res.json();
+  },
+
+  async calculatePackerEstimate(fromLocationId, toLocationId, items) {
+    const res = await fetch(`${API_BASE}/packers/estimate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from_location_id: fromLocationId,
+        to_location_id: toLocationId,
+        items
+      })
+    });
+    return res.json();
+  },
+
+  // 10. Home Appliance Service Request (with phone GPS coordinates)
+  async submitApplianceRequest(requestData) {
+    const res = await fetch(`${API_BASE}/appliance-request`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(requestData)
+    });
+    return res.json();
+  },
+
+  // 11. Admin Analytics
   async getAdminMetrics() {
     const res = await fetch(`${API_BASE}/admin/metrics`);
     return res.json();

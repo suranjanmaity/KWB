@@ -26,6 +26,18 @@ app.use(express.static(publicPath));
 app.use('/api', apiRouter);
 
 // Specific page route helpers
+app.get('/appliances', (req, res) => {
+  res.sendFile(path.join(publicPath, 'pages/appliances.html'));
+});
+
+app.get('/cabs', (req, res) => {
+  res.sendFile(path.join(publicPath, 'pages/cabs.html'));
+});
+
+app.get('/packers', (req, res) => {
+  res.sendFile(path.join(publicPath, 'pages/packers.html'));
+});
+
 app.get('/admin', (req, res) => {
   res.sendFile(path.join(publicPath, 'admin.html'));
 });

@@ -1,74 +1,89 @@
 /* ==========================================================================
    KAAM WALE BHAIYA (KWB) - DESIGN SYSTEM VARIABLES
-   Theme: Warm Saffron Golden Yellow & Deep Trust Navy Blue
-   Inspired by hero.png mascot, Urban Company, NoBroker & Clap Service
+   Theme: Clean App Navy (#0D2B5B), Golden Amber (#F59E0B), & Soft Pastel Cards
+   Inspired by the Kaam Wale Bhaiya Mobile & Web Reference Screens
    ========================================================================== */
 
 :root {
-  /* Brand Primary Colors (from hero.png) */
+  /* Brand Primary Navy & Golden Yellow (from KWB Reference Screens) */
+  --navy-primary: #0D2B5B;         /* Deep Trust Navy */
+  --navy-dark: #091E42;            /* Deeper Navy */
+  --navy-mid: #164185;             /* Interactive Hover Navy */
   --primary: #F59E0B;              /* Warm Golden Yellow */
   --primary-hover: #D97706;        /* Deep Amber */
+  --primary-bright: #FBBF24;       /* Sunny Yellow Accent */
   --primary-light: #FEF3C7;        /* Soft Cream Highlight */
-  --primary-glow: rgba(245, 158, 11, 0.28);
+  --primary-glow: rgba(245, 158, 11, 0.25);
   --primary-dark: #B45309;
 
-  /* Brand Secondary / Contrast Navy */
-  --secondary: #0F172A;            /* Deep Midnight Slate */
-  --secondary-light: #1E293B;      /* Card Surface Navy */
-  --secondary-muted: #334155;      /* Border / Outline */
-  
+  /* Secondary Slate */
+  --secondary: #0D2B5B;
+  --secondary-light: #173D7A;
+  --secondary-muted: #334155;
+
+  /* Pastel Card Surfaces (exact reference palette) */
+  --pastel-blue: #EAF2FF;
+  --pastel-blue-border: #D4E4FF;
+  --pastel-cream: #FFF3DC;
+  --pastel-cream-border: #FDE2B8;
+  --pastel-mint: #E5F8EE;
+  --pastel-mint-border: #C7EFE0;
+  --pastel-lavender: #F2EEFF;
+  --pastel-lavender-border: #E0D8FF;
+  --pastel-rose: #FCEEEF;
+  --pastel-rose-border: #F8D7DB;
+  --pastel-teal: #E4F7F5;
+  --pastel-teal-border: #C4EDE9;
+
   /* Brand Accent Colors */
-  --accent-blue: #0284C7;          /* Technician Uniform Blue */
-  --accent-blue-light: #E0F2FE;
-  --accent-wood: #78350F;          /* Wooden Sign Plaque (Hero Logo) */
-  --accent-wood-light: #92400E;
-  --accent-wood-bg: #451A03;
-  --accent-green: #10B981;         /* Verified & Safe */
+  --accent-blue: #1D4ED8;
+  --accent-blue-light: #DBEAFE;
+  --accent-orange: #EA580C;
+  --accent-green: #059669;
   --accent-green-light: #D1FAE5;
-  --accent-red: #EF4444;           /* Alert / Discount */
+  --accent-red: #EF4444;
   --accent-red-light: #FEE2E2;
 
   /* Neutral Surface Palette */
-  --bg-main: #FAFAF9;              /* Warm Stone White */
+  --bg-main: #F6F8FC;              /* Crisp Light App Canvas */
   --bg-card: #FFFFFF;
   --bg-card-hover: #F8FAFC;
-  --bg-glass: rgba(255, 255, 255, 0.88);
-  --border-glass: rgba(255, 255, 255, 0.4);
+  --bg-glass: rgba(255, 255, 255, 0.94);
+  --border-glass: rgba(226, 232, 240, 0.8);
   --border-subtle: #E2E8F0;
   --border-strong: #CBD5E1;
 
   /* Typography Colors */
-  --text-main: #0F172A;
+  --text-main: #0D2B5B;
+  --text-dark: #0F172A;
   --text-secondary: #475569;
   --text-muted: #64748B;
   --text-inverse: #FFFFFF;
-  --text-amber: #B45309;
+  --text-amber: #D97706;
 
   /* Typography Fonts */
   --font-family-base: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-family-odia: 'Noto Sans Odia', 'Kalinga', sans-serif;
   --font-family-heading: 'Outfit', 'Segoe UI', sans-serif;
-  --font-family-logo: 'Outfit', 'Arial Rounded MT Bold', sans-serif;
+  --font-family-script: 'Pacifico', 'Caveat', cursive;
 
   /* Shadows & Elevations */
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-sm: 0 2px 4px rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
-  --shadow-lg: 0 10px 25px -3px rgba(15, 23, 42, 0.1), 0 4px 6px -4px rgba(15, 23, 42, 0.05);
-  --shadow-xl: 0 20px 35px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.05);
-  --shadow-glow: 0 0 25px rgba(245, 158, 11, 0.35);
-  --shadow-wood: 0 6px 0 #451a03, 0 12px 20px rgba(0, 0, 0, 0.25);
+  --shadow-xs: 0 1px 3px rgba(13, 43, 91, 0.05);
+  --shadow-sm: 0 2px 8px rgba(13, 43, 91, 0.06);
+  --shadow-md: 0 6px 20px rgba(13, 43, 91, 0.08);
+  --shadow-lg: 0 12px 30px -4px rgba(13, 43, 91, 0.12);
+  --shadow-xl: 0 20px 40px -6px rgba(13, 43, 91, 0.15);
 
   /* Border Radii */
-  --radius-sm: 8px;
-  --radius-md: 12px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
   --radius-lg: 18px;
-  --radius-xl: 24px;
+  --radius-xl: 22px;
   --radius-full: 9999px;
 
   /* Layout Constraints */
-  --max-width: 1240px;
-  --header-height: 76px;
+  --max-width: 1220px;
+  --header-height: 74px;
   --transition-fast: 0.18s ease;
-  --transition-normal: 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-normal: 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }

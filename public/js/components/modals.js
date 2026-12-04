@@ -1,0 +1,223 @@
+// Shared Account, Settings, Notifications & Confirmation Modals
+window.kwbModals = {
+  openUserLoginModal() {
+    if (window.kwbLayout) window.kwbLayout.closeSideDrawer();
+    const savedName = localStorage.getItem('kwb_user_name') || '';
+    const savedPhone = localStorage.getItem('kwb_user_phone') || '';
+    const content = `
+      <div class="modal-header">
+        <h3 class="modal-title">👤 User Login / Profile</h3>
+        <button class="modal-close-btn" onclick="kwbUi.closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:1rem;">
+          Sign in with your mobile number to auto-fill bookings and track your orders across Odisha.
+        </p>
+        <div class="form-group">
+          <label class="form-label">Your Full Name *</label>
+          <input type="text" id="login-user-name" class="form-input" value="${savedName}" placeholder="e.g. Subrat Mohanty">
+        </div>
+        <div class="form-group">
+          <label class="form-label">10-Digit Mobile Number *</label>
+          <input type="tel" id="login-user-phone" class="form-input" value="${savedPhone}" placeholder="e.g. 9861012345" inputmode="numeric">
+        </div>
+        <button class="btn btn-primary btn-lg" style="width:100%;" onclick="kwbModals.saveUserLogin()">
+          Save & Continue ➔
+        </button>
+      </div>
+    `;
+    window.kwbUi.openModal(content);
+  },
+
+  saveUserLogin() {
+    const name = (document.getElementById('login-user-name') || {}).value.trim();
+    const phone = (document.getElementById('login-user-phone') || {}).value.trim();
+    if (!name || phone.length < 10) {
+      window.kwbComponents.showToast('Please enter your name and valid 10-digit phone number', 'error');
+      return;
+    }
+    localStorage.setItem('kwb_user_name', name);
+    localStorage.setItem('kwb_user_phone', phone);
+    const label = document.getElementById('drawer-user-greeting');
+    if (label) label.textContent = `Namaste, ${name}!`;
+    window.kwbUi.closeModal();
+    window.kwbComponents.showToast(`Welcome, ${name}!`, 'success');
+  },
+
+  openLanguageModal() {
+    if (window.kwbLayout) window.kwbLayout.closeSideDrawer();
+    const current = window.kwbI18n ? window.kwbI18n.currentLang : 'en';
+    const content = `
+      <div class="modal-header">
+        <h3 class="modal-title">🌐 Change Language</h3>
+        <button class="modal-close-btn" onclick="kwbUi.closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; flex-direction:column; gap:0.75rem;">
+          <button class="btn ${current === 'en' ? 'btn-primary' : 'btn-outline'} btn-lg" onclick="kwbModals.applyLanguage('en')">English</button>
+          <button class="btn ${current === 'or' ? 'btn-primary' : 'btn-outline'} btn-lg" onclick="kwbModals.applyLanguage('or')" style="font-family:var(--font-family-odia);">ଓଡ଼ିଆ (Odia)</button>
+          <button class="btn ${current === 'hi' ? 'btn-primary' : 'btn-outline'} btn-lg" onclick="kwbModals.applyLanguage('hi')">हिन्दी (Hindi)</button>
+        </div>
+      </div>
+    `;
+    window.kwbUi.openModal(content);
+  },
+
+  applyLanguage(lang) {
+    if (window.kwbI18n) window.kwbI18n.setLanguage(lang);
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-lang') === lang);
+    });
+    window.kwbUi.closeModal();
+    const label = lang === 'or' ? 'ଓଡ଼ିଆ' : (lang === 'hi' ? 'हिन्दी' : 'English');
+    window.kwbComponents.showToast(`Language changed to ${label}`, 'success');
+  },
+
+  openPaymentRefundModal() {
+    if (window.kwbLayout) window.kwbLayout.closeSideDrawer();
+    const content = `
+      <div class="modal-header">
+        <h3 class="modal-title">💳 Payment & Refunds Policy</h3>
+        <button class="modal-close-btn" onclick="kwbUi.closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="background:#ECFDF5; border:1px solid #A7F3D0; border-radius:var(--radius-md); padding:1rem; margin-bottom:1rem;">
+          <strong style="color:#065F46;">Pay After Service (Cash / UPI)</strong>
+          <p style="font-size:0.86rem; color:#047857; margin-top:0.25rem;">
+            Inspect the completed work and pay directly via Cash, PhonePe, or Google Pay.
+          </p>
+        </div>
+        <div style="background:#FEF3C7; border:1px solid #FDE68A; border-radius:var(--radius-md); padding:1rem; margin-bottom:1rem;">
+          <strong style="color:#92400E;">Flat ₹15/km Transportation Charge</strong>
+          <p style="font-size:0.86rem; color:#78350F; margin-top:0.25rem;">
+            Transparent per-kilometer billing across all 22 Odisha hubs for travel cabs and packers & movers.
+          </p>
+        </div>
+        <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:var(--radius-md); padding:1rem;">
+          <strong style="color:#1E40AF;">30-Day Rework & Refund Guarantee</strong>
+          <p style="font-size:0.86rem; color:#1E3A8A; margin-top:0.25rem;">
+            Not satisfied? Our senior Kaamdar Bhaiya revisits free within 30 days or issues a full refund within 24 hours.
+          </p>
+        </div>
+      </div>
+    `;
+    window.kwbUi.openModal(content);
+  },
+
+  openJoinUsModal() {
+    if (window.kwbLayout) window.kwbLayout.closeSideDrawer();
+    const content = `
+      <div class="modal-header">
+        <h3 class="modal-title">👥 Join Kaam Wale Bhaiya</h3>
+        <button class="modal-close-btn" onclick="kwbUi.closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:1rem;">
+          Are you a skilled Technician, Cab Driver, or Mover in Markona, Soro, Bhadrak, or Basudevpur? Partner with us!
+        </p>
+        <div class="form-group">
+          <label class="form-label">Full Name *</label>
+          <input type="text" id="join-name" class="form-input" placeholder="Your name">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone Number *</label>
+          <input type="tel" id="join-phone" class="form-input" placeholder="10-digit mobile number" inputmode="numeric">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Your Skill / Vehicle</label>
+          <select id="join-skill" class="form-select">
+            <option value="AC / Fridge / Appliance Technician">AC / Fridge / Appliance Technician</option>
+            <option value="Electrician / Plumber">Electrician / Plumber</option>
+            <option value="Cab / Auto / Traveller Driver">Cab / Auto / Traveller Driver</option>
+            <option value="Packer & Mover Helper">Packer & Mover Helper</option>
+          </select>
+        </div>
+        <button class="btn btn-primary btn-lg" style="width:100%;" onclick="kwbModals.submitPartnerLead()">
+          Submit Partner Application ➔
+        </button>
+      </div>
+    `;
+    window.kwbUi.openModal(content);
+  },
+
+  async submitPartnerLead() {
+    const name = (document.getElementById('join-name') || {}).value.trim();
+    const phone = (document.getElementById('join-phone') || {}).value.trim();
+    const skill = (document.getElementById('join-skill') || {}).value;
+    if (!name || phone.length < 10) {
+      window.kwbComponents.showToast('Please enter name and valid 10-digit mobile number', 'error');
+      return;
+    }
+    try {
+      await window.kwbApi.submitQuery({
+        name,
+        phone,
+        city: window.kwbState.selectedCity.name || 'Bhadrak',
+        service_needed: skill,
+        query_type: 'quote_request',
+        message: `Partner join inquiry for ${skill}`
+      });
+    } catch (e) {}
+    window.kwbUi.closeModal();
+    window.kwbComponents.showToast('Thank you! Our onboarding coordinator will call you soon.', 'success');
+  },
+
+  openNotificationsModal() {
+    const content = `
+      <div class="modal-header">
+        <h3 class="modal-title">🔔 Offers & Updates</h3>
+        <button class="modal-close-btn" onclick="kwbUi.closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; flex-direction:column; gap:0.85rem;">
+          <div style="padding:0.9rem; background:#FFFBEB; border:1px solid #FDE68A; border-radius:var(--radius-md);">
+            <div style="font-weight:800; color:#92400E;">🎉 Flat 15% OFF with Code BHAISAFE</div>
+            <div style="font-size:0.82rem; color:#78350F; margin-top:0.2rem;">Valid across all 22 Odisha hubs on Home Appliances & Services.</div>
+          </div>
+          <div style="padding:0.9rem; background:#EAF2FF; border:1px solid #D4E4FF; border-radius:var(--radius-md);">
+            <div style="font-weight:800; color:var(--navy-primary);">🚖 Travel Cabs @ ₹15/km</div>
+            <div style="font-size:0.82rem; color:var(--text-secondary); margin-top:0.2rem;">Autorickshaw, 5 Seater, 7 Seater, 9 Seater & Tempo Traveller ready at Soro, Markona, Bhadrak & more.</div>
+          </div>
+          <div style="padding:0.9rem; background:#E5F8EE; border:1px solid #C7EFE0; border-radius:var(--radius-md);">
+            <div style="font-weight:800; color:#065F46;">📍 Phone GPS Service Enabled</div>
+            <div style="font-size:0.82rem; color:#047857; margin-top:0.2rem;">Tap any appliance icon and lock your exact phone location for 30-min arrival.</div>
+          </div>
+        </div>
+      </div>
+    `;
+    window.kwbUi.openModal(content);
+  },
+
+  showSuccessConfirmationModal({ title, requestId, serviceName, customerName, phone, timeSlot, hasGps }) {
+    const content = `
+      <div class="modal-header" style="background:#ECFDF5; border-bottom:1px solid #A7F3D0;">
+        <h3 class="modal-title" style="color:#065F46;">${title}</h3>
+        <button class="modal-close-btn" onclick="kwbUi.closeModal()">✕</button>
+      </div>
+      <div class="modal-body" style="text-align:center; padding:1.5rem 1.25rem;">
+        <div style="font-size:2.8rem; margin-bottom:0.5rem;">🎉</div>
+        <h4 style="font-size:1.2rem; margin-bottom:0.35rem; color:var(--navy-primary);">Request Registered!</h4>
+        <div class="badge badge-amber" style="font-size:0.88rem; padding:0.35rem 0.85rem; margin-bottom:1rem;">
+          Reference ID: ${requestId}
+        </div>
+        <p style="font-size:0.9rem; color:var(--text-secondary); line-height:1.55; margin-bottom:1.1rem;">
+          Namaste <strong>${customerName}</strong>! Our Odisha operations team has received your request for <strong>${serviceName}</strong>.
+          ${hasGps ? '<br><span style="color:#059669; font-weight:700;">📍 Exact phone GPS coordinates attached.</span>' : ''}
+        </p>
+        <div style="background:#F4F7FC; border:1px solid #DCE5F2; border-radius:var(--radius-md); padding:0.9rem; text-align:left; font-size:0.84rem; margin-bottom:1.25rem;">
+          <div>📞 Contact: <strong>${phone}</strong></div>
+          <div style="margin-top:0.3rem;">⏰ Slot: <strong>${timeSlot}</strong></div>
+          <div style="margin-top:0.3rem;">🚚 Transportation Rate: <strong>₹15/km</strong></div>
+          <div style="margin-top:0.3rem;">🛡️ Warranty: <strong>30-Day Guarantee Active</strong></div>
+        </div>
+        <div class="flex gap-2 justify-center flex-wrap">
+          <a href="https://wa.me/919861012345?text=Namaste%20Kaam%20Wale%20Bhaiya!%20My%20Request%20ID%20is%20${requestId}" target="_blank" class="btn btn-whatsapp btn-pill">
+            💬 WhatsApp Desk
+          </a>
+          <button class="btn btn-primary btn-pill" onclick="kwbUi.closeModal()">Done</button>
+        </div>
+      </div>
+    `;
+    window.kwbUi.openModal(content);
+  }
+};

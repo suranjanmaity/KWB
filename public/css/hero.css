@@ -1,344 +1,529 @@
 /* ==========================================================================
-   KAAM WALE BHAIYA (KWB) - HERO & MASCOT BANNER STYLES
-   Inspired by hero.png: Warm Saffron Glow, Wooden Plaque Sign & Friendly Mascot
+   KAAM WALE BHAIYA (KWB) - APP BANNERS, PILLAR CARDS & COVERAGE RIBBON
+   Matches the Reference Mobile & Web Screens
    ========================================================================== */
 
-.hero-section {
-  position: relative;
-  background: radial-gradient(circle at 75% 30%, rgba(245, 158, 11, 0.22) 0%, rgba(254, 243, 199, 0.4) 40%, #FAFAF9 80%);
-  padding: 3.5rem 0 4.5rem 0;
-  overflow: hidden;
+/* Top Search Row Wrapper */
+.app-search-bar-section {
+  background: #FFFFFF;
+  padding: 0.65rem 0 0.85rem 0;
   border-bottom: 1px solid var(--border-subtle);
 }
 
-.hero-section::before {
-  content: '';
-  position: absolute;
-  top: -150px;
-  right: -150px;
-  width: 500px;
-  height: 500px;
-  border-radius: 50%;
-  background: rgba(255, 183, 3, 0.2);
-  filter: blur(80px);
-  z-index: 0;
-  pointer-events: none;
-}
-
-.hero-grid {
-  display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  align-items: center;
-  gap: 3rem;
-  position: relative;
-  z-index: 1;
-}
-
-/* Left Content Column */
-.hero-content {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-
-.hero-trust-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.45rem 1rem;
-  background: #FFFFFF;
-  border: 1.5px solid rgba(245, 158, 11, 0.4);
-  border-radius: var(--radius-full);
-  box-shadow: var(--shadow-sm);
-  width: fit-content;
-}
-
-.hero-trust-stars {
-  color: #F59E0B;
-  display: flex;
-  gap: 2px;
-}
-
-.hero-trust-text {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--text-main);
-}
-
-.hero-title {
-  font-size: clamp(2.3rem, 4.5vw, 3.6rem);
-  font-weight: 900;
-  color: var(--secondary);
-  line-height: 1.12;
-  letter-spacing: -0.03em;
-}
-
-.hero-title .highlight-yellow {
-  color: #D97706;
-  position: relative;
-  display: inline-block;
-}
-
-.hero-title .highlight-yellow::after {
-  content: '';
-  position: absolute;
-  bottom: 4px;
-  left: 0;
-  width: 100%;
-  height: 10px;
-  background: rgba(245, 158, 11, 0.25);
-  border-radius: 4px;
-  z-index: -1;
-}
-
-.hero-subtitle-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.hero-tagline-odia {
-  font-size: 1.35rem;
-  font-weight: 800;
-  color: #B45309;
-  font-family: var(--font-family-odia);
-  letter-spacing: 0.2px;
-}
-
-.hero-description {
-  font-size: 1.1rem;
-  color: var(--text-secondary);
-  max-width: 580px;
-  line-height: 1.6;
-}
-
-/* Quick Search Card in Hero */
-.hero-booking-card {
-  background: #FFFFFF;
-  border-radius: var(--radius-xl);
-  padding: 1.25rem 1.5rem;
-  box-shadow: var(--shadow-lg);
-  border: 1.5px solid rgba(245, 158, 11, 0.3);
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  max-width: 580px;
-}
-
-.hero-booking-inputs {
-  display: grid;
-  grid-template-columns: 1fr 1.4fr auto;
-  gap: 0.75rem;
-  align-items: center;
-}
-
-.hero-select-city, .hero-search-service {
-  padding: 0.8rem 1rem;
-  border-radius: var(--radius-md);
-  border: 1.5px solid var(--border-subtle);
-  font-size: 0.92rem;
-  background: var(--bg-main);
-  color: var(--text-main);
-  transition: all var(--transition-fast);
-  width: 100%;
-}
-
-.hero-select-city:focus, .hero-search-service:focus {
-  border-color: var(--primary);
-  background: #FFFFFF;
-  box-shadow: 0 0 0 3px var(--primary-glow);
-}
-
-.hero-perks-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.25rem;
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  padding-top: 0.5rem;
-  border-top: 1px dashed var(--border-subtle);
-}
-
-.hero-perk-item {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.hero-perk-icon {
-  color: var(--accent-green);
-  font-weight: 800;
-}
-
-/* Right Mascot Column */
-.hero-mascot-wrapper {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.hero-mascot-card {
-  position: relative;
-  width: 100%;
-  max-width: 440px;
-  background: #FFFFFF;
-  border-radius: var(--radius-xl);
-  padding: 1.25rem;
-  box-shadow: var(--shadow-xl);
-  border: 3px solid #FEF3C7;
-  overflow: hidden;
-  transition: transform var(--transition-normal);
-}
-
-.hero-mascot-card:hover {
-  transform: translateY(-4px) rotate(0.5deg);
-}
-
-.hero-mascot-image-holder {
-  width: 100%;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  position: relative;
-  background: #FFB703;
-  box-shadow: var(--shadow-wood);
-}
-
-.hero-mascot-image-holder img {
-  width: 100%;
-  height: auto;
-  object-fit: contain;
-  display: block;
-}
-
-/* Floating Trust Cards */
-.hero-floating-card {
-  position: absolute;
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.8);
-  border-radius: var(--radius-md);
-  padding: 0.65rem 0.95rem;
-  box-shadow: var(--shadow-lg);
+.app-search-box {
   display: flex;
   align-items: center;
   gap: 0.65rem;
+  background: #FFFFFF;
+  border: 1.5px solid #DCE3F0;
+  border-radius: var(--radius-md);
+  padding: 0.65rem 1rem;
+  box-shadow: 0 2px 8px rgba(13, 43, 91, 0.04);
+  transition: all var(--transition-fast);
+}
+
+.app-search-box:focus-within {
+  border-color: var(--navy-primary);
+  box-shadow: 0 4px 14px rgba(13, 43, 91, 0.08);
+}
+
+.app-search-input {
+  width: 100%;
+  background: transparent;
+  font-size: 0.94rem;
+  color: var(--text-dark);
+}
+
+.app-search-input::placeholder {
+  color: #64748B;
+}
+
+/* Home Hero Carousel Banner ("Your One Stop Service Partner") */
+.hero-showcase-section {
+  padding: 1.25rem 0 0.75rem 0;
+}
+
+.hero-carousel-wrapper {
+  position: relative;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  background: linear-gradient(110deg, #F1F5FA 0%, #FFFFFF 52%, #FFF3D1 100%);
+  border: 1px solid #E5ECF6;
+}
+
+.hero-slides-track {
+  display: flex;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-slide {
+  min-width: 100%;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: center;
+  min-height: 240px;
+  position: relative;
+}
+
+.hero-slide.slide-navy {
+  background: linear-gradient(115deg, #0D2B5B 0%, #164185 58%, #2563EB 100%);
+  color: #FFFFFF;
+}
+
+.hero-slide-content {
+  padding: 2rem 2.25rem;
   z-index: 2;
-  animation: floatUpDown 4s ease-in-out infinite alternate;
 }
 
-.hero-floating-card.card-left {
-  top: 15%;
-  left: -20px;
-  animation-delay: 0.5s;
+.hero-slide-title {
+  font-size: clamp(1.45rem, 3vw, 2.25rem);
+  font-weight: 800;
+  color: var(--navy-primary);
+  line-height: 1.15;
+  margin-bottom: 0.6rem;
 }
 
-.hero-floating-card.card-right {
-  bottom: 12%;
-  right: -20px;
-  animation-delay: 1.5s;
+.hero-slide.slide-navy .hero-slide-title {
+  color: #FFFFFF;
 }
 
-.floating-icon-circle {
+.hero-slide.slide-navy .hero-slide-title span {
+  color: #FBBF24;
+}
+
+.hero-slide-desc {
+  font-size: 0.94rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+  max-width: 480px;
+  margin-bottom: 1rem;
+}
+
+.hero-slide.slide-navy .hero-slide-desc {
+  color: #E2E8F0;
+}
+
+.hero-slide-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-top: 0.75rem;
+}
+
+.hero-slide-badge-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.hero-slide-badge-circle {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #FBBF24;
+  color: var(--navy-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 900;
+}
+
+.hero-slide-media {
+  height: 100%;
+  min-height: 230px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-slide-media img {
+  width: 100%;
+  height: 100%;
+  max-height: 280px;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.hero-priority-ribbon {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: #FBBF24;
+  color: var(--navy-primary);
+  font-family: var(--font-family-script);
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--radius-md);
+  transform: rotate(-4deg);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  z-index: 3;
+}
+
+.hero-carousel-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.65rem 0;
+  background: #FFFFFF;
+}
+
+.carousel-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #CBD5E1;
+  transition: all 0.25s ease;
+  cursor: pointer;
+}
+
+.carousel-dot.active {
+  width: 22px;
+  border-radius: 4px;
+  background: var(--navy-primary);
+}
+
+/* ==========================================================================
+   3 SIGNATURE PILLAR CARDS (Home Appliances, Parker & Movers, Travel Cab)
+   Matches reference screenshots 16.41.03 & 16.40.16
+   ========================================================================== */
+.pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.pillar-card {
+  border-radius: var(--radius-xl);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+  position: relative;
+  overflow: hidden;
+  min-height: 285px;
+  box-shadow: var(--shadow-xs);
+}
+
+.pillar-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+
+.pillar-card.pillar-blue {
+  background: linear-gradient(180deg, #E8F1FF 0%, #F4F8FF 100%);
+  border: 1.5px solid var(--pastel-blue-border);
+}
+
+.pillar-card.pillar-cream {
+  background: linear-gradient(180deg, #FFF2DA 0%, #FFF9ED 100%);
+  border: 1.5px solid var(--pastel-cream-border);
+}
+
+.pillar-card.pillar-mint {
+  background: linear-gradient(180deg, #DDF7EA 0%, #F0FDF6 100%);
+  border: 1.5px solid var(--pastel-mint-border);
+}
+
+.pillar-visual {
+  height: 130px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.pillar-visual img {
+  max-height: 100%;
+  width: auto;
+  object-fit: contain;
+}
+
+.pillar-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--navy-primary);
+  margin-bottom: 0.3rem;
+  line-height: 1.2;
+}
+
+.pillar-subtitle {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+  margin-bottom: 0.85rem;
+}
+
+.pillar-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+}
+
+.pillar-rate-tag {
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--navy-primary);
+}
+
+.pillar-arrow-btn {
   width: 38px;
   height: 38px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.1rem;
-}
-
-.floating-icon-circle.yellow {
-  background: #FEF3C7;
-  color: #B45309;
-}
-
-.floating-icon-circle.green {
-  background: #D1FAE5;
-  color: #065F46;
-}
-
-.floating-card-title {
-  font-size: 0.82rem;
-  font-weight: 800;
-  color: var(--text-main);
-  line-height: 1.2;
-}
-
-.floating-card-subtitle {
-  font-size: 0.72rem;
-  color: var(--text-muted);
-}
-
-@keyframes floatUpDown {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-10px);
-  }
-}
-
-/* Odisha Coverage Ribbon */
-.coverage-ribbon {
-  background: var(--secondary);
   color: #FFFFFF;
-  padding: 1.25rem 0;
-  border-bottom: 2px solid var(--primary);
+  font-size: 1.1rem;
+  font-weight: 800;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease;
+}
+
+.pillar-card:hover .pillar-arrow-btn {
+  transform: translateX(3px);
+}
+
+.pillar-blue .pillar-arrow-btn { background: #1E40AF; }
+.pillar-cream .pillar-arrow-btn { background: #EA580C; }
+.pillar-mint .pillar-arrow-btn { background: #059669; }
+
+/* 4-Item Trust Features Strip (with crisp vertical dividers) */
+.trust-strip-card {
+  background: #FFFFFF;
+  border: 1px solid #E5ECF6;
+  border-radius: var(--radius-lg);
+  padding: 1rem 0.5rem;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 1.25rem;
+  box-shadow: var(--shadow-xs);
+}
+
+.trust-strip-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0.35rem 0.5rem;
+  border-right: 1px solid #E2E8F0;
+}
+
+.trust-strip-item:last-child {
+  border-right: none;
+}
+
+.trust-strip-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #EFF4FF;
+  color: var(--navy-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  margin-bottom: 0.45rem;
+}
+
+.trust-strip-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--navy-primary);
+  line-height: 1.25;
+}
+
+/* Coverage & Locations Strip */
+.coverage-ribbon {
+  background: #FFFFFF;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 0.85rem 0;
+  margin-top: 1.25rem;
 }
 
 .coverage-ribbon-content {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1.5rem;
+  gap: 1rem;
   flex-wrap: wrap;
 }
 
 .coverage-heading {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: #FEF3C7;
+  gap: 0.45rem;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--navy-primary);
   white-space: nowrap;
 }
 
 .coverage-cities-list {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
-  flex-wrap: wrap;
+  gap: 0.45rem;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+  flex: 1;
+}
+
+.coverage-cities-list::-webkit-scrollbar {
+  display: none;
 }
 
 .city-pill-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.4rem 0.85rem;
+  gap: 0.3rem;
+  padding: 0.35rem 0.75rem;
   border-radius: var(--radius-full);
-  background: rgba(255, 255, 255, 0.1);
-  color: #FFFFFF;
-  font-size: 0.82rem;
-  font-weight: 600;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: var(--bg-main);
+  color: var(--navy-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1px solid #DCE3F0;
   cursor: pointer;
+  white-space: nowrap;
   transition: all var(--transition-fast);
+  flex-shrink: 0;
 }
 
 .city-pill-btn:hover, .city-pill-btn.active {
-  background: var(--primary);
-  color: var(--secondary);
-  border-color: var(--primary);
-  transform: translateY(-2px);
-  font-weight: 700;
+  background: var(--navy-primary);
+  color: #FFFFFF;
+  border-color: var(--navy-primary);
 }
 
 .city-pill-btn .eta-indicator {
-  font-size: 0.72rem;
-  opacity: 0.85;
+  font-size: 0.7rem;
+  opacity: 0.8;
+}
+
+/* Sub-Hero Feature Banners (Appliances, Travel Cabs, Packers & Movers) */
+.feature-hero-banner {
+  position: relative;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow-md);
+  border: 1px solid #E2E8F0;
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  background-size: cover;
+  background-position: center;
+}
+
+.feature-hero-overlay {
+  position: relative;
+  z-index: 2;
+  padding: 2rem;
+  max-width: 58%;
+}
+
+.feature-hero-banner.appliances-banner {
+  background: linear-gradient(95deg, #EBF3FF 0%, #EBF3FF 48%, rgba(235, 243, 255, 0.25) 100%);
+}
+
+.feature-hero-banner.cabs-banner {
+  background: linear-gradient(95deg, rgba(248, 251, 255, 0.96) 0%, rgba(248, 251, 255, 0.85) 45%, rgba(248, 251, 255, 0.1) 100%);
+}
+
+.feature-hero-banner.movers-banner {
+  background: linear-gradient(95deg, rgba(255, 250, 240, 0.97) 0%, rgba(255, 250, 240, 0.88) 48%, rgba(255, 250, 240, 0.1) 100%);
+}
+
+.feature-hero-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+  z-index: 0;
+}
+
+.feature-hero-gradient {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.appliances-banner .feature-hero-gradient {
+  background: linear-gradient(90deg, #E8F2FF 0%, rgba(232, 242, 255, 0.94) 44%, rgba(232, 242, 255, 0.15) 75%, transparent 100%);
+}
+
+.cabs-banner .feature-hero-gradient {
+  background: linear-gradient(90deg, #F4F9FF 0%, rgba(244, 249, 255, 0.92) 45%, rgba(244, 249, 255, 0.12) 78%, transparent 100%);
+}
+
+.movers-banner .feature-hero-gradient {
+  background: linear-gradient(90deg, #FFFBF2 0%, rgba(255, 251, 242, 0.93) 45%, rgba(255, 251, 242, 0.12) 78%, transparent 100%);
+}
+
+.feature-banner-title {
+  font-size: clamp(1.45rem, 2.8vw, 2.2rem);
+  font-weight: 900;
+  color: var(--navy-primary);
+  line-height: 1.15;
+  margin-bottom: 0.6rem;
+}
+
+.feature-banner-title span.yellow {
+  color: var(--primary);
+}
+
+.yellow-brush-pill {
+  display: inline-block;
+  background: #FBBF24;
+  color: var(--navy-primary);
+  font-weight: 800;
+  font-size: 0.92rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--radius-sm);
+  transform: rotate(-1deg);
+  margin-bottom: 0.65rem;
+  box-shadow: 0 3px 8px rgba(245, 158, 11, 0.25);
+}
+
+.navy-brush-pill {
+  display: inline-block;
+  background: var(--navy-primary);
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 0.92rem;
+  padding: 0.4rem 0.95rem;
+  border-radius: var(--radius-sm);
+  transform: rotate(-1deg);
+  margin-bottom: 0.65rem;
+}
+
+.feature-banner-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--navy-primary);
+  margin-top: 0.5rem;
 }
