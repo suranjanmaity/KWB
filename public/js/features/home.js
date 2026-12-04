@@ -182,7 +182,7 @@ window.kwbHome = {
 
     root.innerHTML = `
       <div class="container">
-        <div class="flex items-center justify-between" style="margin-bottom:1.25rem;">
+        <div class="flex items-center justify-between flex-wrap gap-2" style="margin-bottom:1.25rem;">
           <div>
             <h2 style="font-size:1.35rem; font-weight:800; color:var(--navy-primary);">Popular Services</h2>
             <p style="font-size:0.84rem; color:var(--text-secondary);">Tap ADD+ for express cart booking or click any card for details</p>
@@ -190,7 +190,7 @@ window.kwbHome = {
           <button class="btn btn-outline btn-sm btn-pill" onclick="kwbHome.handleCategoryClick('all')">View All ›</button>
         </div>
 
-        <div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem;" id="category-grid-container"></div>
+        <div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(min(115px, 100%), 1fr)); gap: 0.75rem; margin-bottom: 1.5rem;" id="category-grid-container"></div>
 
         <div class="popular-services-grid" id="services-cards-grid"></div>
 
@@ -224,10 +224,10 @@ window.kwbHome = {
           <p class="section-subtitle">4.9/5 average rating from verified Odisha families & verified Bhaiyas.</p>
         </div>
 
-        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 2.5rem;" id="testimonials-container"></div>
+        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 1rem; margin-bottom: 2.5rem;" id="testimonials-container"></div>
 
         <h3 style="font-size:1.2rem; font-weight:800; color:var(--navy-primary); margin-bottom:1rem;">Meet Our Top Verified Bhaiyas</h3>
-        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;" id="featured-bhaiyas-container"></div>
+        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 1rem;" id="featured-bhaiyas-container"></div>
       </div>
     `;
   },
@@ -238,7 +238,7 @@ window.kwbHome = {
 
     root.innerHTML = `
       <div class="container" style="margin-bottom: 3rem;">
-        <div style="background: #FFFFFF; border-radius: var(--radius-xl); padding: 1.75rem; border: 1.5px solid #DCE5F2; box-shadow: var(--shadow-md); display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.75rem; align-items: center;">
+        <div style="background: #FFFFFF; border-radius: var(--radius-xl); padding: 1.25rem; border: 1.5px solid #DCE5F2; box-shadow: var(--shadow-md); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 1.5rem; align-items: center;">
           <div>
             <span class="badge badge-red" style="margin-bottom: 0.5rem;">🚨 15-MINUTE EMERGENCY CALLBACK</span>
             <h3 style="font-size: 1.55rem; margin-bottom: 0.5rem;">Need an Urgent Technician or Custom Quote?</h3>
@@ -282,6 +282,23 @@ window.kwbHome = {
     this.carouselTimer = setInterval(() => {
       this.goToSlide((this.currentSlide + 1) % 2);
     }, 5500);
+
+    const wrapper = document.querySelector('.hero-carousel-wrapper');
+    if (wrapper && !wrapper.dataset.swipeBound) {
+      wrapper.dataset.swipeBound = 'true';
+      let startX = 0;
+      wrapper.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches[0]) startX = e.touches[0].clientX;
+      }, { passive: true });
+      wrapper.addEventListener('touchend', (e) => {
+        if (!e.changedTouches || !e.changedTouches[0]) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        if (Math.abs(dx) > 40) {
+          this.goToSlide((this.currentSlide + 1) % 2);
+          this.startCarousel();
+        }
+      }, { passive: true });
+    }
   },
 
   goToSlide(idx) {

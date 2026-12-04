@@ -46,7 +46,7 @@ window.kwbCabs = {
             <span class="badge badge-green">⚡ Instant Dispatch</span>
           </div>
 
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.85rem; margin-bottom: 1rem;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 0.85rem; margin-bottom: 1rem;">
             <div class="form-group" style="margin-bottom: 0;">
               <label class="form-label">Available Vehicles at Location</label>
               <select id="cab-location-select" class="form-select" onchange="kwbCabs.handleLocationChange(this.value)"></select>
@@ -141,8 +141,6 @@ window.kwbCabs = {
     const filterSection = document.getElementById('cab-location-filter-box');
     if (filterSection) {
       filterSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      const locSelect = document.getElementById('cab-location-select');
-      if (locSelect) locSelect.focus();
     }
 
     this.filterVehicles();
@@ -205,10 +203,10 @@ window.kwbCabs = {
           </div>
         </div>
 
-        <div style="text-align:right;">
+        <div class="cab-vehicle-price-col" style="text-align:right;">
           <div style="font-size:0.75rem; color:var(--primary-dark); font-weight:800;">Transportation Charge</div>
           <div style="font-size:1.15rem; font-weight:900; color:var(--navy-primary);">₹${veh.rate_per_km} / km</div>
-          <div class="flex gap-2" style="margin-top:0.45rem;">
+          <div class="flex gap-2 flex-wrap" style="margin-top:0.45rem;">
             <a href="tel:${veh.driver_phone.replace(/\s+/g, '')}" class="btn btn-outline btn-sm btn-pill">
               📞 Call Driver
             </a>

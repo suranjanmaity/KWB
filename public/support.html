@@ -28,9 +28,9 @@
           <div class="brand-tagline">ସହାୟତା କେନ୍ଦ୍ର • Customer Support Hub</div>
         </div>
       </a>
-      <div class="flex items-center gap-3">
-        <a href="/" class="btn btn-outline btn-sm">← Back to Home</a>
-        <a href="tel:18001234567" class="btn btn-primary btn-sm">📞 1800-KWB-ODISHA</a>
+      <div class="flex items-center gap-2 flex-wrap">
+        <a href="/" class="btn btn-outline btn-sm">← Home</a>
+        <a href="tel:18001234567" class="btn btn-primary btn-sm">📞 Helpline</a>
       </div>
     </div>
   </header>
@@ -44,7 +44,7 @@
       </div>
 
       <!-- Quick Contact Grid -->
-      <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; margin-bottom: 2.5rem;">
+      <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 1.25rem; margin-bottom: 2.5rem;">
         <div class="card" style="padding: 1.5rem; text-align: center;">
           <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">📞</div>
           <h4>Toll-Free Helpline</h4>
@@ -68,7 +68,7 @@
       </div>
 
       <!-- Pincode Serviceability Lookup -->
-      <div class="card" style="padding: 2rem; margin-bottom: 2.5rem; border: 1.5px solid #FEF3C7; background: #FFFBEB;">
+      <div class="card" style="padding: 1.35rem; margin-bottom: 2.5rem; border: 1.5px solid #FEF3C7; background: #FFFBEB;">
         <div style="font-weight: 800; font-size: 1.15rem; margin-bottom: 0.5rem; color: #78350F;">
           📍 Check Service Availability in Your Area
         </div>
@@ -76,7 +76,7 @@
           Enter your 6-digit Odisha pincode (e.g. 751024 for Patia BBSR, 756001 for Balasore, 756100 for Bhadrak, 753001 for Cuttack):
         </p>
 
-        <div class="flex gap-2">
+        <div class="flex gap-2 support-pincode-row">
           <input type="text" id="pincode-check-input" class="form-input" style="max-width: 300px;" placeholder="Enter 6-digit Pincode">
           <button class="btn btn-primary" onclick="kwbSupport.checkPincode()">Check Coverage</button>
         </div>
@@ -85,13 +85,13 @@
       </div>
 
       <!-- Support Query & 15-Minute Emergency Callback Form -->
-      <div class="card" style="padding: 2rem; box-shadow: var(--shadow-md);">
+      <div class="card" style="padding: 1.35rem; box-shadow: var(--shadow-md);">
         <h3 style="font-size: 1.35rem; margin-bottom: 0.5rem;">Send a Query / Request Emergency Callback</h3>
         <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
           Our supervisor will respond back within 15 minutes during operating hours (8:00 AM - 9:00 PM).
         </p>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div class="support-form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
           <div class="form-group">
             <label class="form-label">Full Name *</label>
             <input type="text" id="support-name" class="form-input" placeholder="e.g. Ashok Senapati">
@@ -103,7 +103,7 @@
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div class="support-form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
           <div class="form-group">
             <label class="form-label">Location / Town in Odisha *</label>
             <select id="support-city" class="form-select">

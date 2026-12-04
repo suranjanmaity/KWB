@@ -25,11 +25,15 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  text-align: center;
+  line-height: 1.15;
+  padding: 0 4px;
   gap: 3px;
   color: #64748B;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 600;
   flex: 1;
+  min-width: 0;
   height: 100%;
   text-decoration: none;
   position: relative;
@@ -148,38 +152,87 @@
 
   /* Compact App Header on Mobile (matches Reference Top Bar) */
   .site-header {
-    height: 66px;
+    height: auto;
+    min-height: 62px;
   }
 
   .header-main {
-    height: 66px;
-    gap: 0.4rem;
+    height: auto;
+    min-height: 62px;
+    padding-top: 0.45rem;
+    padding-bottom: 0.45rem;
+    gap: 0.35rem;
   }
 
   .brand-avatar-badge {
-    width: 38px;
-    height: 38px;
+    width: 36px;
+    height: 36px;
   }
 
   .menu-bars-badge {
     display: none;
   }
 
+  .brand-logo-lockup {
+    min-width: 0;
+    flex: 1;
+  }
+
   .brand-wordmark-navy {
-    font-size: 1.12rem;
+    font-size: 1.05rem;
   }
 
   .brand-wordmark-bhaiya {
-    font-size: 1.08rem;
+    font-size: 1rem;
   }
 
   .brand-tagline-center {
-    font-size: 0.64rem;
+    font-size: 0.6rem;
+    white-space: nowrap;
+    max-width: 100%;
   }
 
   .brand-tagline-center::before,
   .brand-tagline-center::after {
-    width: 10px;
+    width: 8px;
+  }
+
+  .header-actions {
+    gap: 0.35rem;
+    flex-shrink: 0;
+  }
+
+  .header-icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .app-search-box {
+    padding: 0.5rem 0.65rem;
+    gap: 0.45rem;
+  }
+
+  .hero-slide-content {
+    padding: 1.2rem 1rem;
+  }
+
+  .hero-priority-ribbon {
+    position: static;
+    display: inline-block;
+    margin-bottom: 0.55rem;
+    font-size: 0.85rem;
+    padding: 0.25rem 0.7rem;
+    transform: rotate(-1.5deg);
+  }
+
+  .coverage-ribbon-content {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.55rem;
+  }
+
+  .coverage-cities-list {
+    width: 100%;
   }
 
   .location-selector-btn,
@@ -191,27 +244,36 @@
   /* 3 Pillar Cards stay 3 columns or compact mobile cards just like screenshot 16.41.03 */
   .pillars-grid {
     grid-template-columns: repeat(3, 1fr);
-    gap: 0.55rem;
+    gap: 0.45rem;
   }
 
   .pillar-card {
-    padding: 0.7rem 0.55rem;
-    min-height: 215px;
+    padding: 0.65rem 0.45rem;
+    min-height: 195px;
+    min-width: 0;
     border-radius: var(--radius-md);
   }
 
   .pillar-visual {
-    height: 82px;
-    margin-bottom: 0.45rem;
+    height: 70px;
+    margin-bottom: 0.4rem;
+  }
+
+  .pillar-visual svg {
+    max-height: 66px;
+    width: 100%;
+    height: auto;
   }
 
   .pillar-title {
-    font-size: 0.84rem;
+    font-size: 0.8rem;
+    overflow-wrap: break-word;
   }
 
   .pillar-subtitle {
-    font-size: 0.68rem;
-    margin-bottom: 0.5rem;
+    font-size: 0.65rem;
+    margin-bottom: 0.45rem;
+    overflow-wrap: break-word;
   }
 
   .pillar-rate-tag {
@@ -271,12 +333,16 @@
     font-size: 0.84rem;
   }
 
-  /* Travel Cab 5 Cards -> Horizontal Scroll / 2-3 col grid */
+  /* Travel Cab 5 Cards -> Horizontal Scroll inside container */
   .cab-vehicles-showcase-grid {
     display: flex;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     gap: 0.65rem;
-    padding-bottom: 0.35rem;
+    padding: 0.25rem 0 0.5rem 0;
     scrollbar-width: none;
   }
 
@@ -289,13 +355,29 @@
     flex-shrink: 0;
   }
 
+  .cab-vehicle-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cab-vehicle-price-col {
+    text-align: left !important;
+    width: 100%;
+    padding-top: 0.75rem;
+    border-top: 1px dashed var(--border-subtle);
+  }
+
+  .cab-vehicle-price-col .flex {
+    flex-wrap: wrap;
+  }
+
   .feature-hero-banner {
     min-height: 165px;
   }
 
   .feature-hero-overlay {
     max-width: 100%;
-    padding: 1rem;
+    padding: 1.1rem;
   }
 
   .appliances-banner .feature-hero-gradient,
@@ -361,5 +443,101 @@
 
   .need-help-navy-banner {
     padding: 1.15rem;
+  }
+
+  .toast-container {
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 5rem;
+  }
+
+  .toast {
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  /* Subpages (Track, Support, Admin) Mobile Fixes */
+  .support-form-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .support-pincode-row,
+  .tracking-search-row {
+    flex-wrap: wrap;
+  }
+
+  .support-pincode-row .form-input,
+  .tracking-search-row .form-input {
+    min-width: 0;
+    width: 100%;
+    flex: 1 1 200px;
+  }
+
+  .tracking-header-card {
+    padding: 1.25rem;
+    gap: 1rem;
+  }
+
+  .tracking-status-col {
+    align-items: flex-start !important;
+  }
+
+  .tracking-stepper {
+    padding: 1.35rem 1rem;
+  }
+
+  .assigned-bhaiya-card {
+    flex-wrap: wrap;
+    padding: 1.15rem;
+  }
+
+  .admin-header {
+    padding: 0.9rem 1rem;
+  }
+
+  .admin-main {
+    padding: 1rem;
+    gap: 1.25rem;
+  }
+}
+
+/* Narrow Phones (<= 480px) */
+@media (max-width: 480px) {
+  .brand-tagline-center::before,
+  .brand-tagline-center::after {
+    display: none;
+  }
+
+  .trust-strip-card {
+    grid-template-columns: repeat(2, 1fr);
+    padding: 0.5rem;
+  }
+
+  .trust-strip-item {
+    border-right: none;
+    padding: 0.55rem 0.35rem;
+  }
+
+  .trust-strip-item:nth-child(odd) {
+    border-right: 1px solid #E2E8F0;
+  }
+
+  .trust-strip-item:nth-child(-n+2) {
+    border-bottom: 1px solid #E2E8F0;
+  }
+
+  .appliance-slot-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .cart-item-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+  }
+
+  .cart-item-actions {
+    justify-content: space-between;
   }
 }

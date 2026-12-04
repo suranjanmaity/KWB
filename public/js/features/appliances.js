@@ -190,7 +190,7 @@ window.kwbAppliances = {
             <input type="text" id="appliance-req-landmark" class="form-input" placeholder="e.g. Near Shiv Temple, High School Chhak">
           </div>
 
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+          <div class="appliance-slot-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
             <div class="form-group">
               <label class="form-label">Preferred Date</label>
               <select id="appliance-req-date" class="form-select">

@@ -28,8 +28,8 @@
           <div class="brand-tagline">ଅର୍ଡର ଟ୍ରାକ୍ • Live Order Tracking</div>
         </div>
       </a>
-      <div class="flex items-center gap-3">
-        <a href="/" class="btn btn-outline btn-sm">← Back to Home</a>
+      <div class="flex items-center gap-2 flex-wrap">
+        <a href="/" class="btn btn-outline btn-sm">← Home</a>
         <a href="tel:18001234567" class="btn btn-primary btn-sm">📞 Helpline</a>
       </div>
     </div>
@@ -44,10 +44,10 @@
       </div>
 
       <!-- Search Box -->
-      <div class="card" style="padding: 1.5rem; margin-bottom: 2rem; box-shadow: var(--shadow-md);">
-        <div class="flex gap-2">
+      <div class="card" style="padding: 1.25rem; margin-bottom: 2rem; box-shadow: var(--shadow-md);">
+        <div class="flex gap-2 tracking-search-row">
           <input type="text" id="tracking-search-input" class="form-input" style="font-size: 1rem; padding: 0.85rem 1rem;" placeholder="Enter Booking ID (e.g. KWB-BBS-2026-9041) or Mobile Number">
-          <button class="btn btn-primary" onclick="kwbTracking.handleSearch()" style="font-weight: 800; padding: 0 1.75rem;">
+          <button class="btn btn-primary" onclick="kwbTracking.handleSearch()" style="font-weight: 800; padding: 0.85rem 1.5rem;">
             Track ➔
           </button>
         </div>
@@ -84,7 +84,7 @@
             </div>
           </div>
 
-          <div style="display:flex; flex-direction:column; align-items:flex-end; gap:0.75rem;">
+          <div class="tracking-status-col" style="display:flex; flex-direction:column; align-items:flex-end; gap:0.75rem;">
             <span id="tracking-status-pill" class="status-badge confirmed">CONFIRMED</span>
             <div class="safety-otp-badge">
               <div class="safety-otp-label">Doorstep Safety Start OTP</div>
@@ -153,7 +153,7 @@
             <span id="tracking-display-total" style="color:var(--primary-dark);">₹0</span>
           </div>
 
-          <div class="flex gap-2 justify-end" style="margin-top: 1.5rem;">
+          <div class="flex gap-2 justify-end flex-wrap" style="margin-top: 1.5rem;">
             <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ Print Receipt</button>
             <a href="https://wa.me/919861012345?text=Hello%20Kaam%20Wale%20Bhaiya%2C%20regarding%20my%20booking" target="_blank" class="btn btn-whatsapp btn-sm">💬 WhatsApp Support</a>
           </div>

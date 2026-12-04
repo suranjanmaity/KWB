@@ -917,13 +917,14 @@
    ========================================================================== */
 .popular-services-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
   gap: 1.15rem;
 }
 
 .service-rate-card {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   background: #FFFFFF;
   border: 1px solid #E2E8F0;
   border-radius: var(--radius-lg);
@@ -1101,6 +1102,7 @@
   display: flex;
   align-items: center;
   gap: 1rem;
+  min-width: 0;
 }
 
 .need-help-phone-circle {
@@ -1302,4 +1304,108 @@
   border-radius: var(--radius-lg);
   border: 1px solid #E5ECF6;
   box-shadow: var(--shadow-xs);
+  min-width: 0;
+}
+
+/* Subpage Header Logo Lockup (track.html & support.html) */
+.brand-logo-container {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-decoration: none;
+  min-width: 0;
+}
+
+.brand-text-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.brand-name {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: var(--navy-primary);
+  line-height: 1.1;
+}
+
+.brand-name span {
+  font-family: var(--font-family-script);
+  color: #F59E0B;
+}
+
+.brand-tagline {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Category Filter Cards (Home Popular Services Grid) */
+.category-card {
+  position: relative;
+  background: #FFFFFF;
+  border: 1.5px solid #DCE5F2;
+  border-radius: var(--radius-md);
+  padding: 0.85rem 0.6rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.35rem;
+  cursor: pointer;
+  min-width: 0;
+  box-shadow: var(--shadow-xs);
+  transition: all var(--transition-fast);
+}
+
+.category-card:hover {
+  border-color: var(--navy-primary);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.category-card.active {
+  background: #EAF2FF;
+  border-color: var(--navy-primary);
+  box-shadow: 0 4px 12px rgba(13, 43, 91, 0.12);
+}
+
+.category-discount-pill {
+  position: absolute;
+  top: -8px;
+  right: 6px;
+  background: #F59E0B;
+  color: var(--navy-primary);
+  font-size: 0.62rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: var(--radius-full);
+}
+
+.category-icon-bubble {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #F4F7FC;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+}
+
+.category-title {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--navy-primary);
+  line-height: 1.2;
+}
+
+.category-title-odia {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-family: var(--font-family-odia);
+  line-height: 1.2;
 }

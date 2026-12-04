@@ -120,7 +120,7 @@ const components = {
           <img src="${srv.image_url}" alt="${srv.name}" style="width:100%; height:100%; object-fit:cover;">
         </div>
 
-        <div class="flex items-center justify-between" style="margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-subtle);">
+        <div class="flex items-center justify-between flex-wrap gap-2" style="margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-subtle);">
           <div>
             <span style="font-size: 1.45rem; font-weight: 800; color:var(--navy-primary);">₹${srv.price}</span>
             ${srv.original_price > srv.price ? `<span style="text-decoration: line-through; color: var(--text-muted); margin-left: 0.5rem;">₹${srv.original_price}</span>` : ''}

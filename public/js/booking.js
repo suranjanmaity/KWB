@@ -300,7 +300,7 @@ const booking = {
           Our technician will arrive on <strong>${bookingData.scheduled_date}</strong> during <strong>${bookingData.time_slot}</strong> in <strong>${bookingData.locality}</strong>.
         </p>
 
-        <div class="flex gap-2 justify-center">
+        <div class="flex gap-2 justify-center flex-wrap">
           <a href="/track?id=${bookingData.id}" class="btn btn-secondary">Track Live Status ➔</a>
           <button class="btn btn-outline" onclick="kwbUi.closeModal()">Done</button>
         </div>

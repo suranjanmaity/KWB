@@ -82,7 +82,7 @@ window.kwbPackers = {
             <button type="button" class="btn btn-outline btn-sm btn-pill" onclick="kwbPackers.handleItemSelect('item-35')" style="margin:2px;">🛵 vehicles</button>
           </div>
 
-          <div style="border:1px solid #DCE5F2; border-radius:var(--radius-md); overflow:hidden;">
+          <div style="border:1px solid #DCE5F2; border-radius:var(--radius-md); overflow-x:auto; -webkit-overflow-scrolling:touch;">
             <table class="packer-selected-table">
               <thead>
                 <tr>
@@ -245,7 +245,7 @@ window.kwbPackers = {
       if (res.success && res.data) {
         const d = res.data;
         quoteContainer.innerHTML = `
-          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:1rem; margin-bottom:1.15rem;">
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(160px, 100%), 1fr)); gap:1rem; margin-bottom:1.15rem;">
             <div>
               <div style="font-size:0.76rem; opacity:0.8;">Moving Route</div>
               <div style="font-size:0.98rem; font-weight:800; color:#FBBF24; margin-top:0.15rem;">
