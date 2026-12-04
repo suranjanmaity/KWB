@@ -38,8 +38,8 @@
   <main class="section">
     <div class="container tracking-wrapper">
       <div class="section-header" style="margin-bottom: 2rem;">
-        <span class="section-tag">Real-Time Dispatch</span>
-        <h1 style="font-size: 2.2rem; margin-bottom: 0.5rem;">Track Your Kaamdar Bhaiya</h1>
+        <span class="section-tag" data-i18n="track.tag">Real-Time Dispatch</span>
+        <h1 style="font-size: 2.2rem; margin-bottom: 0.5rem;" data-i18n="track.title">Track Your Kaamdar Bhaiya</h1>
         <p>Enter your Booking ID (e.g. <code>KWB-BBS-2026-9041</code>) or your 10-digit mobile number.</p>
       </div>
 
@@ -47,7 +47,7 @@
       <div class="card" style="padding: 1.25rem; margin-bottom: 2rem; box-shadow: var(--shadow-md);">
         <div class="flex gap-2 tracking-search-row">
           <input type="text" id="tracking-search-input" class="form-input" style="font-size: 1rem; padding: 0.85rem 1rem;" placeholder="Enter Booking ID (e.g. KWB-BBS-2026-9041) or Mobile Number">
-          <button class="btn btn-primary" onclick="kwbTracking.handleSearch()" style="font-weight: 800; padding: 0.85rem 1.5rem;">
+          <button class="btn btn-primary" onclick="kwbTracking.handleSearch()" style="font-weight: 800; padding: 0.85rem 1.5rem;" data-i18n="track.btn">
             Track ➔
           </button>
         </div>
@@ -163,10 +163,12 @@
   </main>
 
   <script src="/js/api.js"></script>
+  <script src="/js/i18n.js"></script>
   <script src="/js/components.js"></script>
   <script src="/js/tracking.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
+      if (window.kwbI18n) window.kwbI18n.init();
       window.kwbTracking.init();
     });
   </script>

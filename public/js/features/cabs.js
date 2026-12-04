@@ -14,9 +14,9 @@ window.kwbCabs = {
           <img src="/assets/images/banner-cabs.jpg" alt="Travel & Cab Service Odisha" class="feature-hero-bg-img">
           <div class="feature-hero-gradient"></div>
           <div class="feature-hero-overlay">
-            <h2 class="feature-banner-title">Travel & <span class="yellow">Cab Service</span></h2>
-            <div class="yellow-brush-pill">Book your vehicle • Plan your trip with us</div>
-            <p style="font-size:0.88rem; color:var(--navy-primary); font-weight:600; max-width:400px;">
+            <h2 class="feature-banner-title" data-i18n-html="cabs.title">Travel & <span class="yellow">Cab Service</span></h2>
+            <div class="yellow-brush-pill" data-i18n="cabs.pill">Book your vehicle • Plan your trip with us</div>
+            <p style="font-size:0.88rem; color:var(--navy-primary); font-weight:600; max-width:400px;" data-i18n-html="cabs.desc">
               Affordable and reliable cab service for your upcoming journey across Odisha @ <strong>₹15/km</strong>.
             </p>
             <div class="feature-banner-meta">
@@ -31,7 +31,7 @@ window.kwbCabs = {
           <div class="cab-header-left">
             <div class="cab-circle-badge">🚖</div>
             <div>
-              <h3 style="font-size:1.3rem; font-weight:900; color:var(--navy-primary);">Available Vehicles</h3>
+              <h3 style="font-size:1.3rem; font-weight:900; color:var(--navy-primary);" data-i18n="cabs.availableVehicles">Available Vehicles</h3>
               <div style="font-size:0.82rem; color:var(--text-secondary);">Autorickshaw, 5 seater, 7 seater, 9 seater, Traveller</div>
             </div>
           </div>
@@ -42,8 +42,8 @@ window.kwbCabs = {
 
         <div class="cab-filter-card" id="cab-location-filter-box">
           <div style="font-weight:800; font-size:0.98rem; color:var(--navy-primary); margin-bottom:0.9rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
-            <span>📍 Select Location to Filter Available Vehicles (@ ₹15/km)</span>
-            <span class="badge badge-green">⚡ Instant Dispatch</span>
+            <span data-i18n="cabs.filterHeading">📍 Select Location to Filter Available Vehicles (@ ₹15/km)</span>
+            <span class="badge badge-green" data-i18n="cabs.instantDispatch">⚡ Instant Dispatch</span>
           </div>
 
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 0.85rem; margin-bottom: 1rem;">

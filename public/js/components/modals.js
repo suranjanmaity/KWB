@@ -63,11 +63,8 @@ window.kwbModals = {
     window.kwbUi.openModal(content);
   },
 
-  applyLanguage(lang) {
-    if (window.kwbI18n) window.kwbI18n.setLanguage(lang);
-    document.querySelectorAll('.lang-btn').forEach(b => {
-      b.classList.toggle('active', b.getAttribute('data-lang') === lang);
-    });
+  async applyLanguage(lang) {
+    if (window.kwbI18n) await window.kwbI18n.setLanguage(lang);
     window.kwbUi.closeModal();
     const label = lang === 'or' ? 'ଓଡ଼ିଆ' : (lang === 'hi' ? 'हिन्दी' : 'English');
     window.kwbComponents.showToast(`Language changed to ${label}`, 'success');

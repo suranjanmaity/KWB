@@ -1,98 +1,98 @@
-// Internationalization & Local Odia / Hindi / English Translations
-const translations = {
-  en: {
-    heroTitle: "Apke Ghar Ka Trusted Kaamdar",
-    heroOdiaTagline: "ଆପଣଙ୍କ ଘରର ବିଶ୍ୱସ୍ତ ସାଥୀ — କାମ ୱାଲେ ଭାଇୟା!",
-    heroDesc: "Odisha's premier on-demand home service platform. Verified technicians, transparent fixed pricing, and 30-day doorstep guarantee.",
-    bookBhaiyaBtn: "Book Bhaiya Now",
-    trackOrder: "Track Order",
-    cartTitle: "Your Service Cart",
-    emptyCartMsg: "No services selected yet. Browse services below!",
-    viewRateCard: "View Rate Card",
-    safetyGuarantee: "30-Day Doorstep Guarantee",
-    policeVerified: "100% Police Verified Bhaiyas",
-    expressArrival: "45-Min Express Arrival",
-    fixedPricing: "Fixed Rate Card, Zero Bargaining",
-    payAfterService: "Pay After Service",
-    payOnline: "Pay Online (UPI / Card)",
-    subtotal: "Item Total",
-    safetyFee: "Safety & Equipment Fee",
-    discount: "Coupon Discount",
-    totalAmount: "Net Payable",
-    selectSlot: "Select Date & Time Slot",
-    addressDetails: "Enter Doorstep Address",
-    confirmBooking: "Confirm Booking",
-    contactSupport: "24x7 Odisha Helpline"
-  },
-  or: {
-    heroTitle: "ଆପଣଙ୍କ ଘରର ବିଶ୍ୱସ୍ତ କାମଦାର",
-    heroOdiaTagline: "କାମ ୱାଲେ ଭାଇୟା — ଆପଣଙ୍କ ସେବାରେ ସଦା ପ୍ରସ୍ତୁତ!",
-    heroDesc: "ଓଡ଼ିଶାର ସର୍ବୋତ୍ତମ ହୋମ୍ ସର୍ଭିସ୍ ପ୍ଲାଟଫର୍ମ। ଭୁବନେଶ୍ୱର, ବାଲେଶ୍ୱର, ଭଦ୍ରକ ଓ କଟକରେ ସଠିକ୍ ଦରରେ ବିଶ୍ୱସ୍ତ କାରିଗର।",
-    bookBhaiyaBtn: "ବୁକ୍ କରନ୍ତୁ",
-    trackOrder: "ଅର୍ଡର ଟ୍ରାକ୍ କରନ୍ତୁ",
-    cartTitle: "ଆପଣଙ୍କ ସର୍ଭିସ୍ କାର୍ଟ",
-    emptyCartMsg: "କୌଣସି ସେବା ଚୟନ ହୋଇନାହିଁ। ତଳୁ ସେବା ବାଛନ୍ତୁ!",
-    viewRateCard: "ଦର ତାଲିକା ଦେଖନ୍ତୁ",
-    safetyGuarantee: "୩୦ ଦିନର ଗ୍ୟାରେଣ୍ଟି",
-    policeVerified: "ଭେରିଫାଏଡ୍ ଭାଇୟା",
-    expressArrival: "୪୫ ମିନିଟରେ ପହଞ୍ଚିବା",
-    fixedPricing: "ନିର୍ଦ୍ଧାରିତ ମୂଲ୍ୟ",
-    payAfterService: "କାମ ପରେ ଟଙ୍କା ଦିଅନ୍ତୁ",
-    payOnline: "ଅନଲାଇନ୍ UPI / କାର୍ଡ",
-    subtotal: "ମୋଟ ସେବା ମୂଲ୍ୟ",
-    safetyFee: "ସୁରକ୍ଷା ଓ ଟୁଲ୍ ଚାର୍ଜ",
-    discount: "କୁପନ୍ ରିହାତି",
-    totalAmount: "ଦେୟ ରାଶି",
-    selectSlot: "ସମୟ ଓ ତାରିଖ ବାଛନ୍ତୁ",
-    addressDetails: "ଘରର ଠିକଣା ଲେଖନ୍ତୁ",
-    confirmBooking: "ବୁକିଂ କନଫର୍ମ କରନ୍ତୁ",
-    contactSupport: "୨୪x୭ ଓଡ଼ିଶା ହେଲ୍ପଲାଇନ୍"
-  },
-  hi: {
-    heroTitle: "आपके घर का ट्रस्टेड कामदार",
-    heroOdiaTagline: "काम वाले भैया — आपके घर की हर समस्या का समाधान!",
-    heroDesc: "ओडिशा का भरोसेमंद होम सर्विस प्लेटफॉर्म। भुवनेश्वर, बालेश्वर, भद्रक और कटक में पारदर्शी दाम और 30 दिन की गारंटी।",
-    bookBhaiyaBtn: "अभी बुक करें",
-    trackOrder: "ऑर्डर ट्रैक करें",
-    cartTitle: "आपकी सर्विस कार्ट",
-    emptyCartMsg: "अभी कोई सेवा नहीं चुनी गई है। नीचे से चुनें!",
-    viewRateCard: "रेट कार्ड देखें",
-    safetyGuarantee: "30 दिन की गारंटी",
-    policeVerified: "100% वेरिफाइड भैया",
-    expressArrival: "45 मिनट में एक्सप्रेस अराइवल",
-    fixedPricing: "फिक्स रेट कार्ड, कोई मोलभाव नहीं",
-    payAfterService: "काम के बाद पेमेंट दें",
-    payOnline: "ऑनलाइन UPI / कार्ड",
-    subtotal: "कुल राशि",
-    safetyFee: "सेफ्टी व टूल चार्ज",
-    discount: "कूपन डिस्काउंट",
-    totalAmount: "कुल देय",
-    selectSlot: "तारीख और समय चुनें",
-    addressDetails: "घर का पता दर्ज करें",
-    confirmBooking: "बुकिंग कन्फर्म करें",
-    contactSupport: "24x7 ओडिशा हेल्पलाइन"
-  }
-};
+// Internationalization & Locale Loader (/locales/{en,or,hi}.json)
+const SUPPORTED_LANGS = ['en', 'or', 'hi'];
+
+function resolveKey(dict, key) {
+  if (!dict || !key) return undefined;
+  if (Object.prototype.hasOwnProperty.call(dict, key)) return dict[key];
+  return key.split('.').reduce((acc, part) => (acc && acc[part] !== undefined ? acc[part] : undefined), dict);
+}
 
 window.kwbI18n = {
-  currentLang: 'en',
+  currentLang: localStorage.getItem('kwb_lang') || 'en',
+  cache: {},
+  pendingLoads: {},
+
+  async loadLocale(lang) {
+    const target = SUPPORTED_LANGS.includes(lang) ? lang : 'en';
+    if (this.cache[target]) return this.cache[target];
+    if (this.pendingLoads[target]) return this.pendingLoads[target];
+
+    this.pendingLoads[target] = (async () => {
+      try {
+        if (typeof fetch !== 'function') return {};
+        const res = await fetch(`/locales/${target}.json`, { cache: 'no-cache' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        this.cache[target] = data;
+        return data;
+      } catch (err) {
+        console.warn(`Failed loading locale ${target}:`, err);
+        return this.cache[target] || {};
+      } finally {
+        delete this.pendingLoads[target];
+      }
+    })();
+
+    return this.pendingLoads[target];
+  },
+
   t(key) {
     const lang = this.currentLang || 'en';
-    return (translations[lang] && translations[lang][key]) || translations['en'][key] || key;
+    const currentDict = this.cache[lang];
+    const fallbackDict = this.cache.en;
+    const val = resolveKey(currentDict, key);
+    if (val !== undefined) return val;
+    const enVal = resolveKey(fallbackDict, key);
+    return enVal !== undefined ? enVal : key;
   },
-  setLanguage(lang) {
-    if (translations[lang]) {
-      this.currentLang = lang;
-      localStorage.setItem('kwb_lang', lang);
-      document.dispatchEvent(new CustomEvent('kwb:langChange', { detail: lang }));
-    }
+
+  syncButtons(lang) {
+    document.querySelectorAll('.lang-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
+    });
   },
-  init() {
+
+  applyTranslations(root = document) {
+    if (!root || typeof root.querySelectorAll !== 'function') return;
+    const lang = this.currentLang || 'en';
+    document.documentElement.lang = lang;
+    this.syncButtons(lang);
+
+    const activeDict = this.cache[lang];
+    const fallbackDict = this.cache.en;
+    if (!activeDict && !fallbackDict) return;
+
+    root.querySelectorAll('[data-i18n]').forEach((el) => {
+      const key = el.getAttribute('data-i18n');
+      const val = resolveKey(activeDict, key) ?? resolveKey(fallbackDict, key);
+      if (typeof val === 'string') el.textContent = val;
+    });
+
+    root.querySelectorAll('[data-i18n-html]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-html');
+      const val = resolveKey(activeDict, key) ?? resolveKey(fallbackDict, key);
+      if (typeof val === 'string') el.innerHTML = val;
+    });
+
+    root.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-placeholder');
+      const val = resolveKey(activeDict, key) ?? resolveKey(fallbackDict, key);
+      if (typeof val === 'string') el.placeholder = val;
+    });
+  },
+
+  async setLanguage(lang) {
+    const target = SUPPORTED_LANGS.includes(lang) ? lang : 'en';
+    this.currentLang = target;
+    localStorage.setItem('kwb_lang', target);
+    await Promise.all([this.loadLocale('en'), this.loadLocale(target)]);
+    this.applyTranslations(document);
+    document.dispatchEvent(new CustomEvent('kwb:langChange', { detail: target }));
+  },
+
+  async init() {
     const saved = localStorage.getItem('kwb_lang');
-    if (saved && translations[saved]) {
-      this.currentLang = saved;
-    }
+    this.currentLang = SUPPORTED_LANGS.includes(saved) ? saved : 'en';
+    await this.setLanguage(this.currentLang);
   }
 };
-
-window.kwbI18n.init();

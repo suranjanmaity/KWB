@@ -151,6 +151,16 @@ async function runTests() {
     const schemaContent = fs.readFileSync(path.resolve(__dirname, '../server/db/schema.sql'), 'utf8');
     assert(schemaContent.includes('ENABLE ROW LEVEL SECURITY'), 'schema.sql must enable RLS for Supabase');
 
+    const flattenKeys = (obj, prefix = '') =>
+      Object.entries(obj).flatMap(([k, v]) =>
+        v && typeof v === 'object' ? flattenKeys(v, `${prefix}${k}.`) : [`${prefix}${k}`]
+      );
+    const enKeys = flattenKeys(JSON.parse(fs.readFileSync(path.resolve(__dirname, '../public/locales/en.json'), 'utf8'))).sort();
+    for (const lang of ['or', 'hi']) {
+      const langData = JSON.parse(fs.readFileSync(path.resolve(__dirname, `../public/locales/${lang}.json`), 'utf8'));
+      assert.deepStrictEqual(flattenKeys(langData).sort(), enKeys, `Locale key mismatch in ${lang}.json`);
+    }
+
     const jsDirs = [
       'public/js',
       'public/js/components',
@@ -176,12 +186,12 @@ async function runTests() {
     (process.env.DATABASE_URL && process.env.DATABASE_URL.trim()) ||
     (process.env.SUPABASE_DB_PASSWORD && process.env.SUPABASE_DB_PASSWORD.trim())
   );
+  const runLiveDbTests = process.env.REQUIRE_LIVE_DB === 'true';
 
-  if (!hasLiveDb) {
-    if (process.env.REQUIRE_LIVE_DB === 'true') {
-      throw new Error('REQUIRE_LIVE_DB=true but neither DATABASE_URL nor SUPABASE_DB_PASSWORD is set.');
-    }
-    console.log('\nℹ️  Live PostgreSQL API integration tests skipped (set DATABASE_URL or run `npm run test:pg` to test live PostgreSQL).');
+  if (!runLiveDbTests) {
+    console.log('\nℹ️  Live PostgreSQL API integration tests skipped (run `REQUIRE_LIVE_DB=true npm test` or `npm run test:pg` to run against Postgres).');
+  } else if (!hasLiveDb) {
+    throw new Error('REQUIRE_LIVE_DB=true but neither DATABASE_URL nor SUPABASE_DB_PASSWORD is set.');
   } else {
     // 3. Health check
     await test('GET /api/health returns 200 and postgresql status', async () => {

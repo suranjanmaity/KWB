@@ -13,8 +13,8 @@ window.kwbPackers = {
           <img src="/assets/images/banner-movers.jpg" alt="Parker & Movers Service" class="feature-hero-bg-img">
           <div class="feature-hero-gradient"></div>
           <div class="feature-hero-overlay">
-            <h2 class="feature-banner-title">Parker & <span class="yellow">Movers Service</span></h2>
-            <p style="font-size:0.88rem; color:var(--navy-primary); font-weight:600; max-width:440px;">
+            <h2 class="feature-banner-title" data-i18n-html="packers.title">Parker & <span class="yellow">Movers Service</span></h2>
+            <p style="font-size:0.88rem; color:var(--navy-primary); font-weight:600; max-width:440px;" data-i18n-html="packers.desc">
               Secure Packing and safe shifting your home appliances, furnitures and households from one place to another across Odisha @ <strong>₹15/km</strong>.
             </p>
           </div>
@@ -23,22 +23,22 @@ window.kwbPackers = {
         <div class="movers-features-grid">
           <div class="mover-feature-card tint-blue">
             <div style="font-size:2.2rem;">📦</div>
-            <div class="mover-feature-title">Safe Packing</div>
+            <div class="mover-feature-title" data-i18n="packers.safePacking">Safe Packing</div>
             <div class="mover-feature-sub">Multi-layer bubble & carton safety</div>
           </div>
           <div class="mover-feature-card tint-cream">
             <div style="font-size:2.2rem;">🚚</div>
-            <div class="mover-feature-title">Secure Transport</div>
+            <div class="mover-feature-title" data-i18n="packers.secureTransport">Secure Transport</div>
             <div class="mover-feature-sub">Transparent ₹15/km transit</div>
           </div>
           <div class="mover-feature-card tint-mint">
             <div style="font-size:2.2rem;">👷</div>
-            <div class="mover-feature-title">Expert Movers</div>
+            <div class="mover-feature-title" data-i18n="packers.expertMovers">Expert Movers</div>
             <div class="mover-feature-sub">Trained & verified loading team</div>
           </div>
           <div class="mover-feature-card tint-lavender">
             <div style="font-size:2.2rem;">🛋️</div>
-            <div class="mover-feature-title">All Household Items</div>
+            <div class="mover-feature-title" data-i18n="packers.allItems">All Household Items</div>
             <div class="mover-feature-sub">38+ appliances & furniture items</div>
           </div>
         </div>

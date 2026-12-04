@@ -24,6 +24,10 @@ const app = {
     this.bindGlobalEvents();
     this.updateCartBadge();
 
+    if (window.kwbI18n) {
+      await window.kwbI18n.init();
+    }
+
     // 3. Load domain data
     if (window.kwbLocations) {
       await window.kwbLocations.load();
@@ -51,6 +55,10 @@ const app = {
       }
     });
 
+    document.addEventListener('kwb:langChange', () => {
+      this.updateCartBadge();
+    });
+
     window.kwbState.on('cityUpdated', () => {
       if (window.kwbLocations) window.kwbLocations.updateCityDisplay();
       if (this.page === 'cabs' && window.kwbCabs) {
@@ -70,8 +78,9 @@ const app = {
     });
 
     const subtotal = window.kwbState.getCartSubtotal();
+    const cartLabel = window.kwbI18n ? window.kwbI18n.t('header.cart') : 'Cart';
     document.querySelectorAll('.cart-subtotal-nav').forEach(el => {
-      el.textContent = subtotal > 0 ? `₹${subtotal}` : 'Cart';
+      el.textContent = subtotal > 0 ? `₹${subtotal}` : (cartLabel === 'header.cart' ? 'Cart' : cartLabel);
     });
   },
 

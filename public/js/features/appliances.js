@@ -12,8 +12,8 @@ window.kwbAppliances = {
           <img src="/assets/images/banner-appliances.jpg" alt="Home Appliances Technician" class="feature-hero-bg-img">
           <div class="feature-hero-gradient"></div>
           <div class="feature-hero-overlay">
-            <span class="section-tag">9 Doorstep Services</span>
-            <h2 class="feature-banner-title">Home Appliances Repair & Installation Services</h2>
+            <span class="section-tag" data-i18n="appliances.tag">9 Doorstep Services</span>
+            <h2 class="feature-banner-title" data-i18n="appliances.title">Home Appliances Repair & Installation Services</h2>
             <div class="feature-banner-meta">
               <span>⚡ Quick Service</span>
               <span>|</span>

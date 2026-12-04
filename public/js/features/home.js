@@ -23,14 +23,14 @@ window.kwbHome = {
           <div class="hero-slides-track" id="hero-slides-track">
             <div class="hero-slide">
               <div class="hero-slide-content">
-                <div class="badge badge-amber" style="margin-bottom:0.55rem;">⭐ 4.9/5 Trusted Across 22 Odisha Hubs</div>
-                <h1 class="hero-slide-title">Your One Stop <br>Service Partner</h1>
-                <p class="hero-slide-desc">
+                <div class="badge badge-amber" style="margin-bottom:0.55rem;" data-i18n="hero.badge">⭐ 4.9/5 Trusted Across 22 Odisha Hubs</div>
+                <h1 class="hero-slide-title" data-i18n-html="hero.slide1Title">Your One Stop <br>Service Partner</h1>
+                <p class="hero-slide-desc" data-i18n="hero.slide1Desc">
                   Home Appliances Repair & Installation | Packer & Mover | Cab Booking for Local Trips — Fixed ₹15/km transport rate.
                 </p>
                 <div class="flex gap-2 flex-wrap">
-                  <a href="/appliances" class="btn btn-primary btn-pill">Book Appliance Service →</a>
-                  <a href="/cabs" class="btn btn-amber btn-pill">Book Travel Cab</a>
+                  <a href="/appliances" class="btn btn-primary btn-pill" data-i18n="hero.bookAppliance">Book Appliance Service →</a>
+                  <a href="/cabs" class="btn btn-amber btn-pill" data-i18n="hero.bookCab">Book Travel Cab</a>
                 </div>
               </div>
               <div class="hero-slide-media">
@@ -40,23 +40,23 @@ window.kwbHome = {
 
             <div class="hero-slide slide-navy">
               <div class="hero-slide-content">
-                <div class="hero-priority-ribbon">Your Work, Our Priority</div>
-                <h2 class="hero-slide-title">Trusted Services <br><span>at Your Doorstep</span></h2>
-                <p class="hero-slide-desc">
+                <div class="hero-priority-ribbon" data-i18n="hero.priorityRibbon">Your Work, Our Priority</div>
+                <h2 class="hero-slide-title" data-i18n-html="hero.slide2Title">Trusted Services <br><span>at Your Doorstep</span></h2>
+                <p class="hero-slide-desc" data-i18n="hero.slide2Desc">
                   Verified Bhaiyas serving Markona, Soro, Bhadrak, Charampa, Basudevpur & nearby towns in 30–45 minutes.
                 </p>
                 <div class="hero-slide-badges">
                   <div class="hero-slide-badge-item">
                     <span class="hero-slide-badge-circle">✓</span>
-                    <span>Verified Professionals</span>
+                    <span data-i18n="hero.verifiedPros">Verified Professionals</span>
                   </div>
                   <div class="hero-slide-badge-item">
                     <span class="hero-slide-badge-circle">🕒</span>
-                    <span>On-Time Service</span>
+                    <span data-i18n="hero.onTimeService">On-Time Service</span>
                   </div>
                   <div class="hero-slide-badge-item">
                     <span class="hero-slide-badge-circle">₹</span>
-                    <span>Affordable Rates (₹15/km)</span>
+                    <span data-i18n="hero.affordableRates">Affordable Rates (₹15/km)</span>
                   </div>
                 </div>
               </div>
@@ -87,11 +87,11 @@ window.kwbHome = {
               </svg>
             </div>
             <div>
-              <div class="pillar-title">Home Appliances Service</div>
-              <div class="pillar-subtitle">Repair & Installation for all major brands</div>
+              <div class="pillar-title" data-i18n="pillars.appliancesTitle">Home Appliances Service</div>
+              <div class="pillar-subtitle" data-i18n="pillars.appliancesSub">Repair & Installation for all major brands</div>
             </div>
             <div class="pillar-footer">
-              <span class="pillar-rate-tag">9 Services • GPS</span>
+              <span class="pillar-rate-tag" data-i18n="pillars.appliancesTag">9 Services • GPS</span>
               <span class="pillar-arrow-btn">→</span>
             </div>
           </a>
@@ -109,11 +109,11 @@ window.kwbHome = {
               </svg>
             </div>
             <div>
-              <div class="pillar-title">Parker & Movers</div>
-              <div class="pillar-subtitle">Safe Packing, Secure Moving</div>
+              <div class="pillar-title" data-i18n="pillars.packersTitle">Parker & Movers</div>
+              <div class="pillar-subtitle" data-i18n="pillars.packersSub">Safe Packing, Secure Moving</div>
             </div>
             <div class="pillar-footer">
-              <span class="pillar-rate-tag">38 Items • ₹15/km</span>
+              <span class="pillar-rate-tag" data-i18n="pillars.packersTag">38 Items • ₹15/km</span>
               <span class="pillar-arrow-btn">→</span>
             </div>
           </a>
@@ -133,11 +133,11 @@ window.kwbHome = {
               </svg>
             </div>
             <div>
-              <div class="pillar-title">Travel Cab Service</div>
-              <div class="pillar-subtitle">Local Trip Plans & City Rides</div>
+              <div class="pillar-title" data-i18n="pillars.cabsTitle">Travel Cab Service</div>
+              <div class="pillar-subtitle" data-i18n="pillars.cabsSub">Local Trip Plans & City Rides</div>
             </div>
             <div class="pillar-footer">
-              <span class="pillar-rate-tag">5 Vehicles • ₹15/km</span>
+              <span class="pillar-rate-tag" data-i18n="pillars.cabsTag">5 Vehicles • ₹15/km</span>
               <span class="pillar-arrow-btn">→</span>
             </div>
           </a>
@@ -147,19 +147,19 @@ window.kwbHome = {
         <div class="trust-strip-card">
           <div class="trust-strip-item">
             <div class="trust-strip-icon">🔧</div>
-            <div class="trust-strip-label">Expert Technicians</div>
+            <div class="trust-strip-label" data-i18n="trust.expertTechs">Expert Technicians</div>
           </div>
           <div class="trust-strip-item">
             <div class="trust-strip-icon">🛡️</div>
-            <div class="trust-strip-label">Safe & Secure Service</div>
+            <div class="trust-strip-label" data-i18n="trust.safeService">Safe & Secure Service</div>
           </div>
           <div class="trust-strip-item">
             <div class="trust-strip-icon">🕒</div>
-            <div class="trust-strip-label">On-Time Service</div>
+            <div class="trust-strip-label" data-i18n="trust.onTime">On-Time Service</div>
           </div>
           <div class="trust-strip-item">
             <div class="trust-strip-icon">👍</div>
-            <div class="trust-strip-label">Affordable ₹15/km</div>
+            <div class="trust-strip-label" data-i18n="trust.affordable">Affordable ₹15/km</div>
           </div>
         </div>
       </div>
@@ -168,7 +168,7 @@ window.kwbHome = {
       <div class="coverage-ribbon">
         <div class="container coverage-ribbon-content">
           <div class="coverage-heading">
-            <span>📍 22 Hubs (₹15/km):</span>
+            <span data-i18n="coverage.heading">📍 22 Hubs (₹15/km):</span>
           </div>
           <div class="coverage-cities-list" id="coverage-cities-pills"></div>
         </div>
@@ -184,10 +184,10 @@ window.kwbHome = {
       <div class="container">
         <div class="flex items-center justify-between flex-wrap gap-2" style="margin-bottom:1.25rem;">
           <div>
-            <h2 style="font-size:1.35rem; font-weight:800; color:var(--navy-primary);">Popular Services</h2>
-            <p style="font-size:0.84rem; color:var(--text-secondary);">Tap ADD+ for express cart booking or click any card for details</p>
+            <h2 style="font-size:1.35rem; font-weight:800; color:var(--navy-primary);" data-i18n="popular.title">Popular Services</h2>
+            <p style="font-size:0.84rem; color:var(--text-secondary);" data-i18n="popular.subtitle">Tap ADD+ for express cart booking or click any card for details</p>
           </div>
-          <button class="btn btn-outline btn-sm btn-pill" onclick="kwbHome.handleCategoryClick('all')">View All ›</button>
+          <button class="btn btn-outline btn-sm btn-pill" onclick="kwbHome.handleCategoryClick('all')" data-i18n="popular.viewAll">View All ›</button>
         </div>
 
         <div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(min(115px, 100%), 1fr)); gap: 0.75rem; margin-bottom: 1.5rem;" id="category-grid-container"></div>
@@ -198,14 +198,14 @@ window.kwbHome = {
           <div class="need-help-left">
             <div class="need-help-phone-circle">📞</div>
             <div>
-              <h3 style="color:#FFFFFF; font-size:1.25rem; font-weight:800;">Need Help?</h3>
-              <p style="color:#CBD5E1; font-size:0.88rem;">We are just a call away! Instant support across all 22 Odisha towns.</p>
+              <h3 style="color:#FFFFFF; font-size:1.25rem; font-weight:800;" data-i18n="needHelp.title">Need Help?</h3>
+              <p style="color:#CBD5E1; font-size:0.88rem;" data-i18n="needHelp.desc">We are just a call away! Instant support across all 22 Odisha towns.</p>
             </div>
           </div>
           <div class="flex items-center gap-3 flex-wrap">
-            <div class="yellow-brush-pill" style="margin-bottom:0;">Quick Service • Reliable Support</div>
+            <div class="yellow-brush-pill" style="margin-bottom:0;" data-i18n="needHelp.pill">Quick Service • Reliable Support</div>
             <a href="tel:18001234567" class="btn btn-amber btn-pill">📞 1800-KWB-ODISHA</a>
-            <a href="https://wa.me/919861012345" target="_blank" class="btn btn-whatsapp btn-pill">💬 WhatsApp</a>
+            <a href="https://wa.me/919861012345" target="_blank" class="btn btn-whatsapp btn-pill" data-i18n="needHelp.whatsapp">💬 WhatsApp</a>
           </div>
         </div>
       </div>
@@ -219,14 +219,14 @@ window.kwbHome = {
     root.innerHTML = `
       <div class="container">
         <div class="section-header">
-          <span class="section-tag">Customer Rating & Reviews</span>
-          <h2 class="section-title">Loved Across Markona, Soro & Bhadrak</h2>
-          <p class="section-subtitle">4.9/5 average rating from verified Odisha families & verified Bhaiyas.</p>
+          <span class="section-tag" data-i18n="reviews.tag">Customer Rating & Reviews</span>
+          <h2 class="section-title" data-i18n="reviews.title">Loved Across Markona, Soro & Bhadrak</h2>
+          <p class="section-subtitle" data-i18n="reviews.subtitle">4.9/5 average rating from verified Odisha families & verified Bhaiyas.</p>
         </div>
 
         <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 1rem; margin-bottom: 2.5rem;" id="testimonials-container"></div>
 
-        <h3 style="font-size:1.2rem; font-weight:800; color:var(--navy-primary); margin-bottom:1rem;">Meet Our Top Verified Bhaiyas</h3>
+        <h3 style="font-size:1.2rem; font-weight:800; color:var(--navy-primary); margin-bottom:1rem;" data-i18n="reviews.bhaiyasTitle">Meet Our Top Verified Bhaiyas</h3>
         <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 1rem;" id="featured-bhaiyas-container"></div>
       </div>
     `;
@@ -240,35 +240,35 @@ window.kwbHome = {
       <div class="container" style="margin-bottom: 3rem;">
         <div style="background: #FFFFFF; border-radius: var(--radius-xl); padding: 1.25rem; border: 1.5px solid #DCE5F2; box-shadow: var(--shadow-md); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 1.5rem; align-items: center;">
           <div>
-            <span class="badge badge-red" style="margin-bottom: 0.5rem;">🚨 15-MINUTE EMERGENCY CALLBACK</span>
-            <h3 style="font-size: 1.55rem; margin-bottom: 0.5rem;">Need an Urgent Technician or Custom Quote?</h3>
-            <p style="color: var(--text-secondary); margin-bottom: 1.1rem;">
+            <span class="badge badge-red" style="margin-bottom: 0.5rem;" data-i18n="callback.badge">🚨 15-MINUTE EMERGENCY CALLBACK</span>
+            <h3 style="font-size: 1.55rem; margin-bottom: 0.5rem;" data-i18n="callback.title">Need an Urgent Technician or Custom Quote?</h3>
+            <p style="color: var(--text-secondary); margin-bottom: 1.1rem;" data-i18n="callback.desc">
               Enter your details and our Odisha operations team will call you back within 15 minutes!
             </p>
             <div class="flex items-center gap-2 flex-wrap">
-              <a href="https://wa.me/919861012345?text=Namaste%20Kaam%20Wale%20Bhaiya!%20I%20need%20urgent%20service." target="_blank" class="btn btn-whatsapp btn-pill">💬 WhatsApp Us</a>
+              <a href="https://wa.me/919861012345?text=Namaste%20Kaam%20Wale%20Bhaiya!%20I%20need%20urgent%20service." target="_blank" class="btn btn-whatsapp btn-pill" data-i18n="callback.whatsappBtn">💬 WhatsApp Us</a>
               <a href="tel:18001234567" class="btn btn-outline btn-pill">📞 1800-KWB-ODISHA</a>
             </div>
           </div>
 
           <div style="background: var(--bg-main); padding: 1.25rem; border-radius: var(--radius-lg); border: 1px solid #E2E8F0;">
             <div class="form-group">
-              <label class="form-label">Your Name</label>
+              <label class="form-label" data-i18n="callback.nameLabel">Your Name</label>
               <input type="text" id="support-name" class="form-input" placeholder="e.g. Ramesh Chandra Mohapatra">
             </div>
             <div class="form-group">
-              <label class="form-label">Phone Number (10 Digits)</label>
+              <label class="form-label" data-i18n="callback.phoneLabel">Phone Number (10 Digits)</label>
               <input type="tel" id="support-phone" class="form-input" placeholder="e.g. 9861012345" inputmode="numeric">
             </div>
             <div class="form-group">
-              <label class="form-label">Select Odisha Location Hub</label>
+              <label class="form-label" data-i18n="callback.cityLabel">Select Odisha Location Hub</label>
               <select id="support-city" class="form-select"></select>
             </div>
             <div class="form-group">
-              <label class="form-label">Service Needed / Problem Description</label>
+              <label class="form-label" data-i18n="callback.issueLabel">Service Needed / Problem Description</label>
               <textarea id="support-message" class="form-textarea" placeholder="Briefly describe what needs to be fixed..."></textarea>
             </div>
-            <button class="btn btn-primary btn-lg" onclick="kwbSupport.submitCallbackRequest()" style="width: 100%;">
+            <button class="btn btn-primary btn-lg" onclick="kwbSupport.submitCallbackRequest()" style="width: 100%;" data-i18n="callback.submitBtn">
               Request 15-Min Callback ➔
             </button>
           </div>

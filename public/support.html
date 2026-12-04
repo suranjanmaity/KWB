@@ -38,9 +38,9 @@
   <main class="section">
     <div class="container" style="max-width: 960px;">
       <div class="section-header">
-        <span class="section-tag">24x7 Customer Care</span>
-        <h1 style="font-size: 2.3rem; margin-bottom: 0.5rem;">How Can We Help You?</h1>
-        <p>Direct assistance for bookings, technician dispatch, complaints, and service queries across Odisha.</p>
+        <span class="section-tag" data-i18n="support.tag">24x7 Customer Care</span>
+        <h1 style="font-size: 2.3rem; margin-bottom: 0.5rem;" data-i18n="support.title">How Can We Help You?</h1>
+        <p data-i18n="support.subtitle">Direct assistance for bookings, technician dispatch, complaints, and service queries across Odisha.</p>
       </div>
 
       <!-- Quick Contact Grid -->
@@ -165,7 +165,13 @@
   </main>
 
   <script src="/js/api.js"></script>
+  <script src="/js/i18n.js"></script>
   <script src="/js/components.js"></script>
   <script src="/js/support.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.kwbI18n) window.kwbI18n.init();
+    });
+  </script>
 </body>
 </html>

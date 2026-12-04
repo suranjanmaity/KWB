@@ -1,0 +1,160 @@
+{
+  "header": {
+    "tagline": "Ghar ka kaam, bhaiya ke naam",
+    "cart": "Cart"
+  },
+  "nav": {
+    "home": "Home",
+    "appliances": "Appliances",
+    "cabs": "Travel Cabs",
+    "packers": "Packer & Mover",
+    "reviews": "Reviews",
+    "myOrders": "My Orders",
+    "backHome": "← Home"
+  },
+  "search": {
+    "home": "Search services... (e.g. AC Repair, Packers, Cab)",
+    "appliances": "Search home appliances service...",
+    "cabs": "Search for local trips, cabs, destinations...",
+    "packers": "Search relocation, packing, moving services..."
+  },
+  "drawer": {
+    "userLogin": "User Login",
+    "userLoginSub": "Save address & bookings",
+    "employeeLogin": "Employee Login",
+    "employeeLoginSub": "Technician & admin portal",
+    "changeLang": "Change Language",
+    "changeLangSub": "English / ଓଡ଼ିଆ / हिन्दी",
+    "paymentRefunds": "Payment and Refunds",
+    "paymentRefundsSub": "₹15/km & pay-after-service",
+    "joinUs": "Join with us",
+    "joinUsSub": "Register as technician or driver",
+    "helpCentre": "Help Centre",
+    "helpCentreSub": "(WhatsApp Support)",
+    "selectHub": "Select Location Hub",
+    "footerTagline": "Trusted Services • Better Living"
+  },
+  "bottomNav": {
+    "home": "Home",
+    "reviews": "Customer Rating & Reviews",
+    "orders": "My Orders"
+  },
+  "hero": {
+    "badge": "⭐ 4.9/5 Trusted Across 22 Odisha Hubs",
+    "slide1Title": "Your One Stop <br>Service Partner",
+    "slide1Desc": "Home Appliances Repair & Installation | Packer & Mover | Cab Booking for Local Trips — Fixed ₹15/km transport rate.",
+    "bookAppliance": "Book Appliance Service →",
+    "bookCab": "Book Travel Cab",
+    "priorityRibbon": "Your Work, Our Priority",
+    "slide2Title": "Trusted Services <br><span>at Your Doorstep</span>",
+    "slide2Desc": "Verified Bhaiyas serving Markona, Soro, Bhadrak, Charampa, Basudevpur & nearby towns in 30–45 minutes.",
+    "verifiedPros": "Verified Professionals",
+    "onTimeService": "On-Time Service",
+    "affordableRates": "Affordable Rates (₹15/km)"
+  },
+  "pillars": {
+    "appliancesTitle": "Home Appliances Service",
+    "appliancesSub": "Repair & Installation for all major brands",
+    "appliancesTag": "9 Services • GPS",
+    "packersTitle": "Parker & Movers",
+    "packersSub": "Safe Packing, Secure Moving",
+    "packersTag": "38 Items • ₹15/km",
+    "cabsTitle": "Travel Cab Service",
+    "cabsSub": "Local Trip Plans & City Rides",
+    "cabsTag": "5 Vehicles • ₹15/km"
+  },
+  "trust": {
+    "expertTechs": "Expert Technicians",
+    "safeService": "Safe & Secure Service",
+    "onTime": "On-Time Service",
+    "affordable": "Affordable ₹15/km"
+  },
+  "coverage": {
+    "heading": "📍 22 Hubs (₹15/km):"
+  },
+  "popular": {
+    "title": "Popular Services",
+    "subtitle": "Tap ADD+ for express cart booking or click any card for details",
+    "viewAll": "View All ›"
+  },
+  "needHelp": {
+    "title": "Need Help?",
+    "desc": "We are just a call away! Instant support across all 22 Odisha towns.",
+    "pill": "Quick Service • Reliable Support",
+    "whatsapp": "💬 WhatsApp"
+  },
+  "reviews": {
+    "tag": "Customer Rating & Reviews",
+    "title": "Loved Across Markona, Soro & Bhadrak",
+    "subtitle": "4.9/5 average rating from verified Odisha families & verified Bhaiyas.",
+    "bhaiyasTitle": "Meet Our Top Verified Bhaiyas"
+  },
+  "callback": {
+    "badge": "🚨 15-MINUTE EMERGENCY CALLBACK",
+    "title": "Need an Urgent Technician or Custom Quote?",
+    "desc": "Enter your details and our Odisha operations team will call you back within 15 minutes!",
+    "whatsappBtn": "💬 WhatsApp Us",
+    "nameLabel": "Your Name",
+    "phoneLabel": "Phone Number (10 Digits)",
+    "cityLabel": "Select Odisha Location Hub",
+    "issueLabel": "Service Needed / Problem Description",
+    "submitBtn": "Request 15-Min Callback ➔"
+  },
+  "cart": {
+    "title": "My Orders & Cart",
+    "emptyTitle": "Your Cart is Empty",
+    "emptyMsg": "Select a service or track your existing booking below.",
+    "exploreBtn": "Explore Services ➔",
+    "trackBtn": "📦 Track My Orders",
+    "applyBtn": "Apply",
+    "dateHeading": "📅 1. Select Scheduled Date",
+    "slotHeading": "⏰ 2. Select Time Slot",
+    "addressHeading": "📍 3. Doorstep Delivery Address",
+    "subtotal": "Item Subtotal",
+    "discount": "Coupon Discount",
+    "safetyFee": "Safety & Tool Sanitization Fee",
+    "netPayable": "Net Payable Amount",
+    "paymentMode": "Payment Mode:",
+    "payAfter": "💵 Pay After Service",
+    "payUpi": "📱 Instant UPI",
+    "bookNowBtn": "Book Bhaiya Now ➔",
+    "footerNote": "🔒 100% Safe & Secure • Pay only after satisfied service"
+  },
+  "footer": {
+    "tagline": "— Ghar ka kaam, bhaiya ke naam —",
+    "desc": "Trusted Home Appliances Repair, Travel Cabs & Packers & Movers across 22 Odisha hubs @ ₹15/km.",
+    "servicesHeading": "Services",
+    "helpHeading": "Help & Account",
+    "copyright": "© 2026 Kaam Wale Bhaiya. Trusted Services • Better Living."
+  },
+  "appliances": {
+    "tag": "9 Doorstep Services",
+    "title": "Home Appliances Repair & Installation Services"
+  },
+  "cabs": {
+    "title": "Travel & <span class=\"yellow\">Cab Service</span>",
+    "pill": "Book your vehicle • Plan your trip with us",
+    "desc": "Affordable and reliable cab service for your upcoming journey across Odisha @ <strong>₹15/km</strong>.",
+    "availableVehicles": "Available Vehicles",
+    "filterHeading": "📍 Select Location to Filter Available Vehicles (@ ₹15/km)",
+    "instantDispatch": "⚡ Instant Dispatch"
+  },
+  "packers": {
+    "title": "Parker & <span class=\"yellow\">Movers Service</span>",
+    "desc": "Secure Packing and safe shifting your home appliances, furnitures and households from one place to another across Odisha @ <strong>₹15/km</strong>.",
+    "safePacking": "Safe Packing",
+    "secureTransport": "Secure Transport",
+    "expertMovers": "Expert Movers",
+    "allItems": "All Household Items"
+  },
+  "track": {
+    "tag": "Real-Time Dispatch",
+    "title": "Track Your Kaamdar Bhaiya",
+    "btn": "Track ➔"
+  },
+  "support": {
+    "tag": "24x7 Customer Care",
+    "title": "How Can We Help You?",
+    "subtitle": "Direct assistance for bookings, technician dispatch, complaints, and service queries across Odisha."
+  }
+}
