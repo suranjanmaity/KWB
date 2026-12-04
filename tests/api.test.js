@@ -88,12 +88,20 @@ async function runTests() {
   // 1. Strict Postgres configuration & SSL guard
   await test('PostgreSQL config fails fast without credentials and handles special chars & SSL', async () => {
     const prevEnv = {
+      SUPABASE_DB_HOST: process.env.SUPABASE_DB_HOST,
+      SUPABASE_DB_PORT: process.env.SUPABASE_DB_PORT,
+      SUPABASE_DB_NAME: process.env.SUPABASE_DB_NAME,
+      SUPABASE_DB_USER: process.env.SUPABASE_DB_USER,
       SUPABASE_DB_PASSWORD: process.env.SUPABASE_DB_PASSWORD,
       DATABASE_URL: process.env.DATABASE_URL,
       DB_SSL: process.env.DB_SSL
     };
 
     try {
+      delete process.env.SUPABASE_DB_HOST;
+      delete process.env.SUPABASE_DB_PORT;
+      delete process.env.SUPABASE_DB_NAME;
+      delete process.env.SUPABASE_DB_USER;
       delete process.env.DATABASE_URL;
       delete process.env.DB_SSL;
 
