@@ -169,7 +169,81 @@ const components = {
       toast.style.transition = 'all 0.3s ease';
       setTimeout(() => toast.remove(), 300);
     }, 3500);
+  },
+
+  // Smooth auto-hiding fixed header: hides on scroll down, reveals on scroll up or near top
+  initSmartHeader() {
+    const header = document.querySelector('.site-header');
+    if (!header || header.dataset.smartHeaderBound) return;
+    header.dataset.smartHeaderBound = 'true';
+
+    let spacer = header.nextElementSibling;
+    if (!spacer || !spacer.classList.contains('site-header-spacer')) {
+      spacer = document.createElement('div');
+      spacer.className = 'site-header-spacer';
+      spacer.setAttribute('aria-hidden', 'true');
+      header.insertAdjacentElement('afterend', spacer);
+    }
+
+    const syncSpacerHeight = () => {
+      if (header.offsetHeight > 0) {
+        spacer.style.height = `${header.offsetHeight}px`;
+      }
+    };
+    syncSpacerHeight();
+    window.addEventListener('resize', syncSpacerHeight, { passive: true });
+
+    let lastY = Math.max(window.scrollY || window.pageYOffset || 0, 0);
+    let ticking = false;
+    const minDelta = 6;
+
+    const updateHeader = () => {
+      ticking = false;
+      const currentY = Math.max(window.scrollY || window.pageYOffset || 0, 0);
+      const topZone = Math.max((header.offsetHeight || 74) + 12, 80);
+
+      header.classList.toggle('header-scrolled', currentY > 12);
+
+      const overlayActive = Boolean(
+        document.querySelector('.side-drawer-panel.active, .cart-drawer.active, .modal-overlay.active')
+      );
+      if (overlayActive || header.contains(document.activeElement) || currentY <= topZone) {
+        header.classList.remove('header-hidden');
+        lastY = currentY;
+        return;
+      }
+
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      const delta = currentY - lastY;
+
+      // Ignore iOS/macOS bottom overscroll bounce
+      if (maxScroll > 0 && currentY >= maxScroll - 2 && delta < 0) {
+        lastY = currentY;
+        return;
+      }
+
+      if (delta > minDelta) {
+        header.classList.add('header-hidden');
+        lastY = currentY;
+      } else if (delta < -minDelta) {
+        header.classList.remove('header-hidden');
+        lastY = currentY;
+      }
+    };
+
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(updateHeader);
+      }
+    }, { passive: true });
+
+    updateHeader();
   }
 };
 
 window.kwbComponents = components;
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (window.kwbComponents) window.kwbComponents.initSmartHeader();
+});

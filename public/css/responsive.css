@@ -156,6 +156,10 @@
     min-height: 62px;
   }
 
+  .site-header-spacer {
+    height: 62px;
+  }
+
   .header-main {
     height: auto;
     min-height: 62px;

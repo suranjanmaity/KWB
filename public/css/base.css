@@ -91,6 +91,7 @@ ul, ol {
 
 .section {
   padding: 2.75rem 0;
+  scroll-margin-top: 84px;
 }
 
 .section-header {

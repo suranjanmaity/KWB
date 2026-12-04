@@ -2,6 +2,9 @@
 window.kwbLayout = {
   mount(activePage = 'home') {
     this.mountHeaderAndDrawer(activePage);
+    if (window.kwbComponents && window.kwbComponents.initSmartHeader) {
+      window.kwbComponents.initSmartHeader();
+    }
     this.mountSearchBar(activePage);
     this.mountCartDrawer();
     this.mountFooter();
