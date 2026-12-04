@@ -1,6 +1,7 @@
 // Kaam Wale Bhaiya API Router
 const express = require('express');
 const router = express.Router();
+const db = require('../db/database');
 
 const locationsController = require('../controllers/locationsController');
 const servicesController = require('../controllers/servicesController');
@@ -12,26 +13,26 @@ const reviewsController = require('../controllers/reviewsController');
 const adminController = require('../controllers/adminController');
 const specialServicesController = require('../controllers/specialServicesController');
 
-// 1. Locations & Serviceability (22 User Specified Locations & 15/km transportation charge)
+// 1. Locations & Serviceability
 router.get('/locations', locationsController.getLocations);
 router.get('/locations/check', locationsController.checkServiceability);
 router.get('/locations/:id', locationsController.getLocationById);
 
-// 2. Categories & Services (including 9 Home Appliance Services)
+// 2. Categories & Services
 router.get('/categories', servicesController.getCategories);
 router.get('/services', servicesController.getServices);
 router.get('/services/:identifier', servicesController.getServiceBySlugOrId);
 
-// 3. Travel Cab Services (Autorickshaw, 5-seater, 7-seater, 9-seater, Traveller)
+// 3. Travel Cab Services
 router.get('/cabs/categories', specialServicesController.getCabCategories);
 router.get('/cabs/vehicles', specialServicesController.getCabVehicles);
 router.post('/cabs/fare', specialServicesController.calculateCabFare);
 
-// 4. Packers & Movers (38 items catalog & distance quote @ ₹15/km)
+// 4. Packers & Movers
 router.get('/packers/items', specialServicesController.getPackerItems);
 router.post('/packers/estimate', specialServicesController.calculatePackerEstimate);
 
-// 5. Home Appliance Service Requests (with Phone GPS Geolocation support)
+// 5. Home Appliance Service Requests (with Phone GPS Geolocation)
 router.post('/appliance-request', specialServicesController.createApplianceRequest);
 
 // 6. Coupons
@@ -61,15 +62,21 @@ router.post('/reviews', reviewsController.createReview);
 // 11. Admin & Operations
 router.get('/admin/metrics', adminController.getMetrics);
 
-// Health check endpoint
-router.get('/health', (req, res) => {
-  res.json({
-    status: 'ok',
-    service: 'Kaam Wale Bhaiya (KWB) API',
-    region: 'Odisha (Markona, Soro, Bhadrak, Basudevpur & across 22 Hubs)',
-    transportation_charge_per_km: 15,
-    timestamp: new Date().toISOString()
-  });
+// Health check endpoint (verifies active DB connection)
+router.get('/health', async (req, res) => {
+  try {
+    await db.queryOne('SELECT 1 as ok');
+    res.json({
+      status: 'ok',
+      service: 'Kaam Wale Bhaiya (KWB) API',
+      database: db.isPostgres() ? 'supabase-postgres' : 'sqlite',
+      region: 'Odisha (Markona, Soro, Bhadrak, Basudevpur & across 22 Hubs)',
+      transportation_charge_per_km: 15,
+      timestamp: new Date().toISOString()
+    });
+  } catch (error) {
+    res.status(500).json({ status: 'error', message: 'Database connectivity check failed' });
+  }
 });
 
 module.exports = router;

@@ -2,13 +2,12 @@
 const db = require('../db/database');
 const seedData = require('../seeds/seedData');
 
-// Calculate driving distance between two locations in km using coordinates
 function calculateDistanceKm(loc1, loc2) {
   if (!loc1 || !loc2) return 10;
-  if (loc1.id === loc2.id) return 3; // within same town/market area
+  if (loc1.id === loc2.id) return 3;
 
   if (loc1.latitude && loc1.longitude && loc2.latitude && loc2.longitude) {
-    const R = 6371; // Earth radius in km
+    const R = 6371;
     const dLat = (loc2.latitude - loc1.latitude) * Math.PI / 180;
     const dLon = (loc2.longitude - loc1.longitude) * Math.PI / 180;
     const a =
@@ -16,16 +15,13 @@ function calculateDistanceKm(loc1, loc2) {
       Math.cos(loc1.latitude * Math.PI / 180) * Math.cos(loc2.latitude * Math.PI / 180) *
       Math.sin(dLon / 2) * Math.sin(dLon / 2);
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    const straightDistance = R * c;
-    // Apply 1.25 road winding factor for rural & highway routes
-    const roadDistance = Math.round(straightDistance * 1.25);
+    const roadDistance = Math.round(R * c * 1.25);
     return Math.max(roadDistance, 3);
   }
 
-  return 15; // default fallback km
+  return 15;
 }
 
-// 1. Get Cab Categories
 const getCabCategories = (req, res) => {
   try {
     res.json({
@@ -39,8 +35,7 @@ const getCabCategories = (req, res) => {
   }
 };
 
-// 2. Get Available Vehicles (filter by location_id and/or category_id)
-const getCabVehicles = (req, res) => {
+const getCabVehicles = async (req, res) => {
   try {
     const { location_id, category_id } = req.query;
 
@@ -57,12 +52,11 @@ const getCabVehicles = (req, res) => {
       params.push(location_id);
     }
 
-    let vehicles = db.prepare(query).all(...params);
+    let vehicles = await db.queryAll(query, params);
 
-    // If no direct vehicles registered in this exact small village, show nearby hub vehicles available for dispatch
     if (vehicles.length === 0 && location_id) {
-      vehicles = db.prepare('SELECT * FROM cab_vehicles WHERE is_available = 1' + (category_id ? ' AND category_id = ?' : ''))
-        .all(...(category_id ? [category_id] : []));
+      const fallbackQuery = 'SELECT * FROM cab_vehicles WHERE is_available = 1' + (category_id ? ' AND category_id = ?' : '');
+      vehicles = await db.queryAll(fallbackQuery, category_id ? [category_id] : []);
     }
 
     res.json({
@@ -77,8 +71,7 @@ const getCabVehicles = (req, res) => {
   }
 };
 
-// 3. Calculate Cab Fare Quote
-const calculateCabFare = (req, res) => {
+const calculateCabFare = async (req, res) => {
   try {
     const { pickup_location_id, drop_location_id, category_id } = req.body;
 
@@ -86,8 +79,10 @@ const calculateCabFare = (req, res) => {
       return res.status(400).json({ success: false, message: 'Please select pickup location' });
     }
 
-    const pickupLoc = db.prepare('SELECT * FROM locations WHERE id = ?').get(pickup_location_id);
-    const dropLoc = drop_location_id ? db.prepare('SELECT * FROM locations WHERE id = ?').get(drop_location_id) : pickupLoc;
+    const pickupLoc = await db.queryOne('SELECT * FROM locations WHERE id = ?', [pickup_location_id]);
+    const dropLoc = drop_location_id
+      ? await db.queryOne('SELECT * FROM locations WHERE id = ?', [drop_location_id])
+      : pickupLoc;
 
     if (!pickupLoc) {
       return res.status(404).json({ success: false, message: 'Pickup location not found' });
@@ -95,7 +90,7 @@ const calculateCabFare = (req, res) => {
 
     const category = seedData.cabCategories.find(c => c.id === category_id) || seedData.cabCategories[0];
     const distanceKm = calculateDistanceKm(pickupLoc, dropLoc);
-    const ratePerKm = 15; // User specified 15/km transportation charge
+    const ratePerKm = 15;
     const transportationCharge = distanceKm * ratePerKm;
     const totalEstimatedFare = category.base_fare + transportationCharge;
 
@@ -123,10 +118,9 @@ const calculateCabFare = (req, res) => {
   }
 };
 
-// 4. Get Packers & Movers Catalog Items (all 38 items)
-const getPackerItems = (req, res) => {
+const getPackerItems = async (req, res) => {
   try {
-    const items = db.prepare('SELECT * FROM packer_items ORDER BY id ASC').all();
+    const items = await db.queryAll('SELECT * FROM packer_items ORDER BY id ASC');
     res.json({
       success: true,
       count: items.length,
@@ -139,8 +133,7 @@ const getPackerItems = (req, res) => {
   }
 };
 
-// 5. Calculate Packer & Mover Shift Estimate
-const calculatePackerEstimate = (req, res) => {
+const calculatePackerEstimate = async (req, res) => {
   try {
     const { from_location_id, to_location_id, items } = req.body;
 
@@ -148,24 +141,23 @@ const calculatePackerEstimate = (req, res) => {
       return res.status(400).json({ success: false, message: 'Please select both From and To locations' });
     }
 
-    const fromLoc = db.prepare('SELECT * FROM locations WHERE id = ?').get(from_location_id);
-    const toLoc = db.prepare('SELECT * FROM locations WHERE id = ?').get(to_location_id);
+    const fromLoc = await db.queryOne('SELECT * FROM locations WHERE id = ?', [from_location_id]);
+    const toLoc = await db.queryOne('SELECT * FROM locations WHERE id = ?', [to_location_id]);
 
     if (!fromLoc || !toLoc) {
       return res.status(404).json({ success: false, message: 'Selected moving location not found' });
     }
 
     const distanceKm = calculateDistanceKm(fromLoc, toLoc);
-    const ratePerKm = 15; // 15/km transportation charge
+    const ratePerKm = 15;
     const transportationCharge = distanceKm * ratePerKm;
 
-    // Calculate volume and weight from selected items
     let totalItemsCount = 0;
     let totalVolumeCft = 0;
     let totalWeightKg = 0;
     const itemCatalog = seedData.packerItems;
-
     const validatedItems = [];
+
     if (Array.isArray(items) && items.length > 0) {
       for (const it of items) {
         const catalogItem = itemCatalog.find(c => c.name.toLowerCase() === (it.name || '').toLowerCase() || c.id === it.id);
@@ -185,7 +177,6 @@ const calculatePackerEstimate = (req, res) => {
       }
     }
 
-    // Vehicle recommendation based on CFT
     let recommendedVehicle = 'Tata Ace (Chota Hathi)';
     let baseHandlingFee = 600;
     if (totalVolumeCft > 400) {
@@ -226,8 +217,7 @@ const calculatePackerEstimate = (req, res) => {
   }
 };
 
-// 6. Submit Home Appliance Service Request with GPS Location
-const createApplianceRequest = (req, res) => {
+const createApplianceRequest = async (req, res) => {
   try {
     const {
       service_name,
@@ -257,7 +247,7 @@ const createApplianceRequest = (req, res) => {
     }
 
     const queryId = 'APP-' + Math.floor(100000 + Math.random() * 900000);
-    const loc = location_id ? db.prepare('SELECT city_name FROM locations WHERE id = ?').get(location_id) : null;
+    const loc = location_id ? await db.queryOne('SELECT city_name FROM locations WHERE id = ?', [location_id]) : null;
     const cityName = loc ? loc.city_name : 'Bhadrak';
 
     let fullMessage = `Appliance Service Request: ${service_name}. \nCustomer: ${customer_name} (${cleanPhone}). \nAddress: ${address || 'Local'}. Landmark: ${landmark || 'N/A'}. \nSlot: ${preferred_date || 'Today'} (${preferred_time || 'Express 45-min'}).`;
@@ -270,10 +260,10 @@ const createApplianceRequest = (req, res) => {
       fullMessage += ` \nCustomer Note: ${notes}`;
     }
 
-    db.prepare(`
+    await db.execute(`
       INSERT INTO queries (id, name, phone, city, service_needed, query_type, message, status, created_at)
       VALUES (?, ?, ?, ?, ?, 'appliance_request', ?, 'open', CURRENT_TIMESTAMP)
-    `).run(queryId, customer_name, cleanPhone, cityName, service_name, fullMessage);
+    `, [queryId, customer_name, cleanPhone, cityName, service_name, fullMessage]);
 
     res.json({
       success: true,

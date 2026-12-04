@@ -5,6 +5,7 @@ const cors = require('cors');
 const path = require('path');
 const morgan = require('morgan');
 
+const db = require('./db/database');
 const apiRouter = require('./routes/api');
 
 const app = express();
@@ -21,6 +22,16 @@ if (process.env.NODE_ENV !== 'test') {
 // Serve static frontend assets
 const publicPath = path.resolve(__dirname, '../public');
 app.use(express.static(publicPath));
+
+// Ensure database schema & seed data are initialized before handling API calls
+app.use('/api', async (req, res, next) => {
+  try {
+    await db.initDb();
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
 
 // API Routes
 app.use('/api', apiRouter);
@@ -69,17 +80,24 @@ app.use((err, req, res, next) => {
 });
 
 if (require.main === module) {
-  app.listen(PORT, () => {
-    console.log(`====================================================`);
-    console.log(`🚀 Kaam Wale Bhaiya (KWB) Server is running!`);
-    console.log(`📍 Serving Odisha: Bhubaneswar, Balasore, Bhadrak, Cuttack`);
-    console.log(`🌐 Web App:    http://localhost:${PORT}`);
-    console.log(`📊 Admin:      http://localhost:${PORT}/admin`);
-    console.log(`📦 Track:      http://localhost:${PORT}/track`);
-    console.log(`💬 Support:    http://localhost:${PORT}/support`);
-    console.log(`🔌 API:        http://localhost:${PORT}/api/health`);
-    console.log(`====================================================`);
-  });
+  db.initDb()
+    .then(() => {
+      app.listen(PORT, () => {
+        console.log(`====================================================`);
+        console.log(`🚀 Kaam Wale Bhaiya (KWB) Server is running!`);
+        console.log(`🗄️  Database:   ${db.isPostgres() ? 'Supabase PostgreSQL' : 'Local SQLite'}`);
+        console.log(`🌐 Web App:    http://localhost:${PORT}`);
+        console.log(`📊 Admin:      http://localhost:${PORT}/admin`);
+        console.log(`📦 Track:      http://localhost:${PORT}/track`);
+        console.log(`💬 Support:    http://localhost:${PORT}/support`);
+        console.log(`🔌 API:        http://localhost:${PORT}/api/health`);
+        console.log(`====================================================`);
+      });
+    })
+    .catch((err) => {
+      console.error('❌ Failed to initialize database on startup:', err);
+      process.exit(1);
+    });
 }
 
 module.exports = app;

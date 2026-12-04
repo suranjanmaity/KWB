@@ -2,7 +2,7 @@
 const db = require('../db/database');
 const { v4: uuidv4 } = require('uuid');
 
-const createQuery = (req, res) => {
+const createQuery = async (req, res) => {
   try {
     const { name, phone, city, service_needed, query_type, message } = req.body;
 
@@ -10,7 +10,6 @@ const createQuery = (req, res) => {
       return res.status(400).json({ success: false, message: 'Please provide name, phone, and message' });
     }
 
-    // Clean phone number
     const cleanPhone = phone.replace(/[^0-9]/g, '');
     if (cleanPhone.length < 10) {
       return res.status(400).json({ success: false, message: 'Please provide a valid 10-digit mobile number' });
@@ -20,10 +19,10 @@ const createQuery = (req, res) => {
     const qType = query_type || 'general_inquiry';
     const chosenCity = city || 'Bhubaneswar';
 
-    db.prepare(`
+    await db.execute(`
       INSERT INTO queries (id, name, phone, city, service_needed, query_type, message, status, created_at, updated_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, 'open', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-    `).run(id, name.trim(), phone.trim(), chosenCity, service_needed || 'General Inquiry', qType, message.trim());
+    `, [id, name.trim(), phone.trim(), chosenCity, service_needed || 'General Inquiry', qType, message.trim()]);
 
     let responseMessage = 'Your query has been recorded. Our Odisha support team will connect with you shortly.';
     if (qType === 'emergency_callback') {
@@ -48,7 +47,7 @@ const createQuery = (req, res) => {
   }
 };
 
-const getQueries = (req, res) => {
+const getQueries = async (req, res) => {
   try {
     const { status, city } = req.query;
     let query = 'SELECT * FROM queries';
@@ -71,7 +70,7 @@ const getQueries = (req, res) => {
 
     query += ' ORDER BY created_at DESC';
 
-    const queries = db.prepare(query).all(...params);
+    const queries = await db.queryAll(query, params);
     res.json({ success: true, count: queries.length, data: queries });
   } catch (error) {
     console.error('Error fetching queries:', error);
@@ -79,7 +78,7 @@ const getQueries = (req, res) => {
   }
 };
 
-const updateQueryStatus = (req, res) => {
+const updateQueryStatus = async (req, res) => {
   try {
     const { id } = req.params;
     const { status } = req.body;
@@ -89,11 +88,11 @@ const updateQueryStatus = (req, res) => {
       return res.status(400).json({ success: false, message: 'Status must be open, contacted, or resolved' });
     }
 
-    const result = db.prepare(`
+    const result = await db.execute(`
       UPDATE queries 
       SET status = ?, updated_at = CURRENT_TIMESTAMP 
       WHERE id = ?
-    `).run(status, id);
+    `, [status, id]);
 
     if (result.changes === 0) {
       return res.status(404).json({ success: false, message: 'Query not found' });

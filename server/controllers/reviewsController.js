@@ -2,7 +2,7 @@
 const db = require('../db/database');
 const { v4: uuidv4 } = require('uuid');
 
-const getReviews = (req, res) => {
+const getReviews = async (req, res) => {
   try {
     const { city, limit } = req.query;
     let query = 'SELECT * FROM reviews';
@@ -20,7 +20,7 @@ const getReviews = (req, res) => {
       params.push(parseInt(limit, 10));
     }
 
-    const reviews = db.prepare(query).all(...params);
+    const reviews = await db.queryAll(query, params);
     res.json({ success: true, count: reviews.length, data: reviews });
   } catch (error) {
     console.error('Error fetching reviews:', error);
@@ -28,7 +28,7 @@ const getReviews = (req, res) => {
   }
 };
 
-const createReview = (req, res) => {
+const createReview = async (req, res) => {
   try {
     const { customer_name, city, service_name, rating, comment, booking_id } = req.body;
 
@@ -37,10 +37,10 @@ const createReview = (req, res) => {
     }
 
     const id = `rev-${uuidv4().substring(0, 8)}`;
-    db.prepare(`
+    await db.execute(`
       INSERT INTO reviews (id, booking_id, customer_name, city, service_name, rating, comment, verified_customer)
       VALUES (?, ?, ?, ?, ?, ?, ?, 1)
-    `).run(id, booking_id || null, customer_name.trim(), city.trim(), service_name.trim(), parseInt(rating, 10), comment.trim());
+    `, [id, booking_id || null, customer_name.trim(), city.trim(), service_name.trim(), parseInt(rating, 10), comment.trim()]);
 
     res.status(201).json({
       success: true,

@@ -1,9 +1,9 @@
 // Coupons Controller
 const db = require('../db/database');
 
-const getCoupons = (req, res) => {
+const getCoupons = async (req, res) => {
   try {
-    const coupons = db.prepare('SELECT code, discount_type, discount_value, min_order_amount, max_discount, description FROM coupons WHERE is_active = 1').all();
+    const coupons = await db.queryAll('SELECT code, discount_type, discount_value, min_order_amount, max_discount, description FROM coupons WHERE is_active = 1');
     res.json({ success: true, data: coupons });
   } catch (error) {
     console.error('Error fetching coupons:', error);
@@ -11,7 +11,7 @@ const getCoupons = (req, res) => {
   }
 };
 
-const validateCoupon = (req, res) => {
+const validateCoupon = async (req, res) => {
   try {
     const { code, order_amount } = req.body;
 
@@ -19,7 +19,7 @@ const validateCoupon = (req, res) => {
       return res.status(400).json({ success: false, message: 'Please enter a coupon code' });
     }
 
-    const coupon = db.prepare('SELECT * FROM coupons WHERE code = ? AND is_active = 1').get(code.toUpperCase().trim());
+    const coupon = await db.queryOne('SELECT * FROM coupons WHERE code = ? AND is_active = 1', [code.toUpperCase().trim()]);
 
     if (!coupon) {
       return res.status(404).json({ success: false, message: 'Invalid or expired coupon code' });
@@ -43,7 +43,6 @@ const validateCoupon = (req, res) => {
       discountAmount = coupon.discount_value;
     }
 
-    // Ensure discount doesn't exceed order amount
     discountAmount = Math.min(discountAmount, orderTotal);
 
     res.json({

@@ -1,9 +1,9 @@
 // Locations Controller for Odisha Cities & Coverage
 const db = require('../db/database');
 
-const getLocations = (req, res) => {
+const getLocations = async (req, res) => {
   try {
-    const locations = db.prepare(`
+    const locations = await db.queryAll(`
       SELECT id, city_name, city_name_odia, city_name_hindi, state, is_active, pincodes, popular_areas, partner_count, average_eta_minutes, transportation_charge_per_km, latitude, longitude
       FROM locations
       WHERE is_active = 1
@@ -33,11 +33,11 @@ const getLocations = (req, res) => {
           WHEN id = 'loc-bati' THEN 22
           ELSE 30
         END ASC, city_name ASC
-    `).all();
+    `);
 
     const parsedLocations = locations.map(loc => ({
       ...loc,
-      transportation_charge_per_km: loc.transportation_charge_per_km || 15,
+      transportation_charge_per_km: Number(loc.transportation_charge_per_km) || 15,
       pincodes: JSON.parse(loc.pincodes || '[]'),
       popular_areas: JSON.parse(loc.popular_areas || '[]')
     }));
@@ -54,10 +54,10 @@ const getLocations = (req, res) => {
   }
 };
 
-const getLocationById = (req, res) => {
+const getLocationById = async (req, res) => {
   try {
     const { id } = req.params;
-    const loc = db.prepare('SELECT * FROM locations WHERE id = ? OR city_name LIKE ?').get(id, `%${id}%`);
+    const loc = await db.queryOne('SELECT * FROM locations WHERE id = ? OR city_name LIKE ?', [id, `%${id}%`]);
 
     if (!loc) {
       return res.status(404).json({ success: false, message: 'Location not found' });
@@ -67,7 +67,7 @@ const getLocationById = (req, res) => {
       success: true,
       data: {
         ...loc,
-        transportation_charge_per_km: loc.transportation_charge_per_km || 15,
+        transportation_charge_per_km: Number(loc.transportation_charge_per_km) || 15,
         pincodes: JSON.parse(loc.pincodes || '[]'),
         popular_areas: JSON.parse(loc.popular_areas || '[]')
       }
@@ -78,9 +78,9 @@ const getLocationById = (req, res) => {
   }
 };
 
-const checkServiceability = (req, res) => {
+const checkServiceability = async (req, res) => {
   try {
-    const { city_id, pincode, area } = req.query;
+    const { city_id, pincode } = req.query;
 
     if (!city_id && !pincode) {
       return res.status(400).json({ success: false, message: 'Please provide city_id or pincode' });
@@ -88,9 +88,9 @@ const checkServiceability = (req, res) => {
 
     let location = null;
     if (city_id) {
-      location = db.prepare('SELECT * FROM locations WHERE id = ?').get(city_id);
+      location = await db.queryOne('SELECT * FROM locations WHERE id = ?', [city_id]);
     } else if (pincode) {
-      const allLocs = db.prepare('SELECT * FROM locations WHERE is_active = 1').all();
+      const allLocs = await db.queryAll('SELECT * FROM locations WHERE is_active = 1');
       location = allLocs.find(loc => {
         const pins = JSON.parse(loc.pincodes || '[]');
         return pins.includes(pincode.trim());
@@ -113,7 +113,7 @@ const checkServiceability = (req, res) => {
       city_odia: location.city_name_odia,
       average_eta_minutes: location.average_eta_minutes,
       available_bhaiyas: location.partner_count,
-      transportation_charge_per_km: location.transportation_charge_per_km || 15,
+      transportation_charge_per_km: Number(location.transportation_charge_per_km) || 15,
       popular_areas: popularAreas,
       message: `Great news! Express doorstep service available in ${location.city_name} (${location.city_name_odia})!`
     });
