@@ -63,16 +63,17 @@ jobs:
 
       - name: Initialize & verify Supabase PostgreSQL schema & seed data
         env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
           SUPABASE_DB_HOST: ${{ vars.SUPABASE_DB_HOST || 'db.rrjghxwhdxazrzrvzevs.supabase.co' }}
           SUPABASE_DB_PORT: ${{ vars.SUPABASE_DB_PORT || '5432' }}
           SUPABASE_DB_NAME: ${{ vars.SUPABASE_DB_NAME || 'postgres' }}
           SUPABASE_DB_USER: ${{ vars.SUPABASE_DB_USER || 'postgres' }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
         run: |
-          if [ -n "$SUPABASE_DB_PASSWORD" ]; then
+          if [ -n "$DATABASE_URL" ] || [ -n "$SUPABASE_DB_PASSWORD" ]; then
             npm run db:setup
           else
-            echo "Skipping Supabase db:setup (SUPABASE_DB_PASSWORD secret not set)."
+            echo "Skipping Supabase db:setup (neither DATABASE_URL nor SUPABASE_DB_PASSWORD secret is set)."
           fi
 
       - name: Set up Docker Buildx
@@ -90,14 +91,16 @@ jobs:
 
       - name: Smoke test Docker container against PostgreSQL
         env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
           SUPABASE_DB_HOST: ${{ vars.SUPABASE_DB_HOST || 'db.rrjghxwhdxazrzrvzevs.supabase.co' }}
           SUPABASE_DB_PORT: ${{ vars.SUPABASE_DB_PORT || '5432' }}
           SUPABASE_DB_NAME: ${{ vars.SUPABASE_DB_NAME || 'postgres' }}
           SUPABASE_DB_USER: ${{ vars.SUPABASE_DB_USER || 'postgres' }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
         run: |
-          if [ -n "$SUPABASE_DB_PASSWORD" ]; then
+          if [ -n "$DATABASE_URL" ] || [ -n "$SUPABASE_DB_PASSWORD" ]; then
             docker run -d --name kwb-smoke -p 3000:3000 \
+              -e DATABASE_URL \
               -e SUPABASE_DB_HOST \
               -e SUPABASE_DB_PORT \
               -e SUPABASE_DB_NAME \
@@ -187,6 +190,7 @@ jobs:
         if: steps.check-ssh.outputs.enabled == 'true'
         uses: appleboy/ssh-action@v1.2.0
         env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
           SUPABASE_DB_HOST: ${{ vars.SUPABASE_DB_HOST || 'db.rrjghxwhdxazrzrvzevs.supabase.co' }}
           SUPABASE_DB_PORT: ${{ vars.SUPABASE_DB_PORT || '5432' }}
           SUPABASE_DB_NAME: ${{ vars.SUPABASE_DB_NAME || 'postgres' }}
@@ -197,12 +201,12 @@ jobs:
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.DEPLOY_SSH_KEY }}
           port: ${{ secrets.DEPLOY_PORT || 22 }}
-          envs: SUPABASE_DB_HOST,SUPABASE_DB_PORT,SUPABASE_DB_NAME,SUPABASE_DB_USER,SUPABASE_DB_PASSWORD
+          envs: DATABASE_URL,SUPABASE_DB_HOST,SUPABASE_DB_PORT,SUPABASE_DB_NAME,SUPABASE_DB_USER,SUPABASE_DB_PASSWORD
           script: |
             cd ${{ secrets.DEPLOY_PATH || '/var/www/kwb' }}
             git pull origin ${{ github.ref_name }}
-            printf 'NODE_ENV=production\nPORT=3000\nSUPABASE_DB_HOST=%s\nSUPABASE_DB_PORT=%s\nSUPABASE_DB_NAME=%s\nSUPABASE_DB_USER=%s\nSUPABASE_DB_PASSWORD=%s\n' \
-              "$SUPABASE_DB_HOST" "$SUPABASE_DB_PORT" "$SUPABASE_DB_NAME" "$SUPABASE_DB_USER" "$SUPABASE_DB_PASSWORD" > .env
+            printf 'NODE_ENV=production\nPORT=3000\nDATABASE_URL=%s\nSUPABASE_DB_HOST=%s\nSUPABASE_DB_PORT=%s\nSUPABASE_DB_NAME=%s\nSUPABASE_DB_USER=%s\nSUPABASE_DB_PASSWORD=%s\n' \
+              "$DATABASE_URL" "$SUPABASE_DB_HOST" "$SUPABASE_DB_PORT" "$SUPABASE_DB_NAME" "$SUPABASE_DB_USER" "$SUPABASE_DB_PASSWORD" > .env
             if [ -f docker-compose.yml ] && command -v docker >/dev/null 2>&1; then
               docker compose up -d --build
             else
