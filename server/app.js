@@ -85,7 +85,7 @@ if (require.main === module) {
       app.listen(PORT, () => {
         console.log(`====================================================`);
         console.log(`🚀 Kaam Wale Bhaiya (KWB) Server is running!`);
-        console.log(`🗄️  Database:   ${db.isPostgres() ? 'Supabase PostgreSQL' : 'Local SQLite'}`);
+        console.log(`🗄️  Database:   Supabase PostgreSQL`);
         console.log(`🌐 Web App:    http://localhost:${PORT}`);
         console.log(`📊 Admin:      http://localhost:${PORT}/admin`);
         console.log(`📦 Track:      http://localhost:${PORT}/track`);

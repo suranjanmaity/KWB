@@ -22,7 +22,7 @@ graph TD
     end
     
     subgraph "Data Storage"
-        SQLiteDB[("SQLite 3 DB<br/>WAL Mode & Foreign Keys")]
+        PostgresDB[("Supabase PostgreSQL<br/>pg.Pool & Row Level Security")]
         StaticAssets["Public Asset Store<br/>(hero.png, CSS, JS)"]
     end
 
@@ -35,12 +35,12 @@ graph TD
     ExpressApp --> QryAPI
     ExpressApp --> AdmAPI
     
-    LocAPI --> SQLiteDB
-    SrvAPI --> SQLiteDB
-    BkgAPI --> SQLiteDB
-    CpnAPI --> SQLiteDB
-    QryAPI --> SQLiteDB
-    AdmAPI --> SQLiteDB
+    LocAPI --> PostgresDB
+    SrvAPI --> PostgresDB
+    BkgAPI --> PostgresDB
+    CpnAPI --> PostgresDB
+    QryAPI --> PostgresDB
+    AdmAPI --> PostgresDB
     
     Nginx -.->|Serve Static Directly| StaticAssets
 ```
@@ -184,6 +184,6 @@ erDiagram
 
 | Phase | Milestone | Architecture Adjustments |
 |---|---|---|
-| **Phase 1: MVP (Current)** | Bhubaneswar, Balasore, Bhadrak, Cuttack | Single-node Node.js 22 + SQLite with WAL mode. Capable of handling ~5,000 daily bookings with sub-10ms query times. |
-| **Phase 2: Odisha Scale** | All 30 Districts of Odisha (Puri, Sambalpur, Rourkela, Berhampur) | Migrate SQLite ➔ Managed PostgreSQL (AWS RDS / Supabase). Add Redis for session caching and slot locking. |
+| **Phase 1: MVP (Current)** | 22 Odisha Hubs (Markona, Soro, Bhadrak, Basudevpur, etc.) | Node.js 22 + Supabase PostgreSQL with `pg.Pool` connection pooling and RLS enabled. |
+| **Phase 2: Odisha Scale** | All 30 Districts of Odisha (Puri, Sambalpur, Rourkela, Berhampur) | Add Supabase Session/Transaction Pooler + Redis for session caching and slot locking. |
 | **Phase 3: National Scale** | Pan-India Expansion | Microservices (Booking, Notification, Partner App), RabbitMQ for async SMS/WhatsApp dispatch, AWS S3 for CDN media. |

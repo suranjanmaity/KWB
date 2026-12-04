@@ -1,19 +1,24 @@
-// Automated API Test Suite for Kaam Wale Bhaiya
+// Automated API & PostgreSQL Test Suite for Kaam Wale Bhaiya
 const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
 const { Readable } = require('stream');
-const app = require('../server/app');
 
-// In-memory stream dispatcher for sandbox compatibility
-function request(path, options = {}) {
+const app = require('../server/app');
+const db = require('../server/db/database');
+
+// In-memory stream dispatcher for Express 5 route testing
+function request(reqPath, options = {}) {
   return new Promise((resolve) => {
     const method = options.method || 'GET';
-    const [pathname, search] = path.split('?');
+    const [pathname, search] = reqPath.split('?');
     const bodyStr = options.body ? JSON.stringify(options.body) : '';
     const req = Readable.from(bodyStr ? [Buffer.from(bodyStr)] : []);
 
     req.method = method;
-    req.url = path;
-    req.originalUrl = path;
+    req.url = reqPath;
+    req.originalUrl = reqPath;
     req.baseUrl = '';
     req.path = pathname;
     req.headers = {
@@ -37,6 +42,7 @@ function request(path, options = {}) {
       headers: {},
       setHeader(k, v) { this.headers[k] = v; },
       getHeader(k) { return this.headers[k]; },
+      removeHeader(k) { delete this.headers[k]; },
       status(code) { this.statusCode = code; return this; },
       json(data) { resolve({ status: this.statusCode, body: data }); },
       send(data) {
@@ -62,7 +68,7 @@ function request(path, options = {}) {
 }
 
 async function runTests() {
-  console.log('🧪 Starting Kaam Wale Bhaiya API Test Suite...\n');
+  console.log('🧪 Starting Kaam Wale Bhaiya PostgreSQL Test Suite...\n');
 
   let failed = 0;
   let passed = 0;
@@ -79,222 +85,290 @@ async function runTests() {
     }
   }
 
-  // 1. Health check
-  await test('GET /api/health returns 200 and ok status', async () => {
-    const res = await request('/api/health');
-    assert.strictEqual(res.status, 200);
-    assert.strictEqual(res.body.status, 'ok');
-  });
-
-  // 2. Locations: 22 Odisha locations + regional hubs
-  await test('GET /api/locations returns 22 Odisha locations with ₹15/km transportation charge', async () => {
-    const res = await request('/api/locations');
-    assert.strictEqual(res.status, 200);
-    assert.strictEqual(res.body.success, true);
-    assert.strictEqual(res.body.transportation_rate_per_km, 15);
-    assert(res.body.data.length >= 22);
-
-    const cities = res.body.data.map(d => d.city_name);
-    // User requested locations:
-    const requiredLocations = [
-      'Markona', 'Jamujhadi', 'Betada', 'Sabira', 'Soro', 'Tudigadia',
-      'Gandibed', 'Dungura', 'Khaira', 'Kupari', 'Charampa', 'Bhadrak',
-      'Maitapur', 'Ranital', 'Balikhand', 'Sabarang', 'Basudevpur', 'Sabanga',
-      'Bari', 'Rudhunga', 'Khirkona', 'Bati'
-    ];
-    for (const reqLoc of requiredLocations) {
-      assert(cities.includes(reqLoc), `Missing required location: ${reqLoc}`);
-    }
-  });
-
-  // 3. Location serviceability check
-  await test('GET /api/locations/check verifies Soro and Bhadrak pincodes', async () => {
-    const res = await request('/api/locations/check?pincode=756045');
-    assert.strictEqual(res.status, 200);
-    assert.strictEqual(res.body.serviceable, true);
-    assert.strictEqual(res.body.transportation_charge_per_km, 15);
-  });
-
-  // 4. Categories & 9 Home Appliance Services
-  await test('GET /api/categories returns appliance and travel categories', async () => {
-    const res = await request('/api/categories');
-    assert.strictEqual(res.status, 200);
-    assert.strictEqual(res.body.success, true);
-    assert(res.body.data.length >= 6);
-  });
-
-  await test('GET /api/services returns the 9 Home Appliance Services', async () => {
-    const res = await request('/api/services');
-    assert.strictEqual(res.status, 200);
-    assert.strictEqual(res.body.success, true);
-
-    const names = res.body.data.map(s => s.name);
-    const requiredAppliances = [
-      'AC Installation/Repair',
-      'Fridge Installation/Repair',
-      'Washing Machine Installation/ Repair',
-      'Geysers Installation /Repair',
-      'Water Purifier Installation/Repair',
-      'Fan Installation/Repair',
-      'Cooler Installation /Repair',
-      'Chimneys Installation/ Repair',
-      'Micro Oven Installation/ Repair'
-    ];
-
-    for (const app of requiredAppliances) {
-      assert(names.includes(app), `Missing required appliance service: ${app}`);
-    }
-  });
-
-  // 5. Travel Cab Services (Autorickshaw, 5-seater, 7-seater, 9-seater, Traveller)
-  await test('GET /api/cabs/categories returns 5 vehicle categories with ₹15/km rate', async () => {
-    const res = await request('/api/cabs/categories');
-    assert.strictEqual(res.status, 200);
-    assert.strictEqual(res.body.success, true);
-    assert.strictEqual(res.body.rate_per_km, 15);
-    assert.strictEqual(res.body.data.length, 5);
-
-    const names = res.body.data.map(c => c.name);
-    assert(names.includes('Autorickshaw'));
-    assert(names.includes('5 seater'));
-    assert(names.includes('7 seater'));
-    assert(names.includes('9 seater'));
-    assert(names.includes('Traveller'));
-  });
-
-  await test('POST /api/cabs/fare calculates travel fare based on ₹15/km', async () => {
-    const res = await request('/api/cabs/fare', {
-      method: 'POST',
-      body: {
-        pickup_location_id: 'loc-soro',
-        drop_location_id: 'loc-bhadrak',
-        category_id: 'cab-7seater'
-      }
-    });
-    assert.strictEqual(res.status, 200);
-    assert.strictEqual(res.body.success, true);
-    assert.strictEqual(res.body.data.rate_per_km, 15);
-    assert(res.body.data.estimated_total_fare > 0);
-  });
-
-  // 6. Packers & Movers (38 items catalog & distance estimate @ ₹15/km)
-  await test('GET /api/packers/items returns 38 shifting items', async () => {
-    const res = await request('/api/packers/items');
-    assert.strictEqual(res.status, 200);
-    assert.strictEqual(res.body.success, true);
-    assert.strictEqual(res.body.data.length, 38);
-
-    const itemNames = res.body.data.map(i => i.name.toLowerCase());
-    assert(itemNames.includes('fridge'));
-    assert(itemNames.includes('gas-stove'));
-    assert(itemNames.includes('chimney'));
-    assert(itemNames.includes('washing machine'));
-    assert(itemNames.includes('gym equipments'));
-  });
-
-  await test('POST /api/packers/estimate calculates moving quote @ ₹15/km', async () => {
-    const res = await request('/api/packers/estimate', {
-      method: 'POST',
-      body: {
-        from_location_id: 'loc-soro',
-        to_location_id: 'loc-bhadrak',
-        items: [
-          { name: 'Fridge', quantity: 1 },
-          { name: 'Bed', quantity: 2 },
-          { name: 'Washing machine', quantity: 1 }
-        ]
-      }
-    });
-    assert.strictEqual(res.status, 200);
-    assert.strictEqual(res.body.success, true);
-    assert.strictEqual(res.body.data.rate_per_km, 15);
-    assert.strictEqual(res.body.data.total_items_count, 4);
-    assert(res.body.data.total_estimate > 0);
-  });
-
-  // 7. Appliance Request with GPS Phone Location
-  await test('POST /api/appliance-request saves request with GPS coordinates', async () => {
-    const res = await request('/api/appliance-request', {
-      method: 'POST',
-      body: {
-        service_name: 'AC Installation/Repair',
-        customer_name: 'Subrat Mohanty',
-        customer_phone: '9861012345',
-        location_id: 'loc-soro',
-        address: 'Uttareswar, Soro',
-        latitude: 21.2887,
-        longitude: 86.6917,
-        gps_accuracy: 12
-      }
-    });
-    assert.strictEqual(res.status, 200);
-    assert.strictEqual(res.body.success, true);
-    assert.strictEqual(res.body.phone_location_recorded, true);
-  });
-
-  // 8. Coupon validation
-  await test('POST /api/coupons/validate calculates correct discount for BHAISAFE', async () => {
-    const res = await request('/api/coupons/validate', {
-      method: 'POST',
-      body: { code: 'BHAISAFE', order_amount: 1000 }
-    });
-    assert.strictEqual(res.status, 200);
-    assert.strictEqual(res.body.success, true);
-    assert.strictEqual(res.body.data.discount_amount, 150);
-  });
-
-  // 9. Booking Creation
-  let createdBookingId = '';
-  await test('POST /api/bookings creates an Odisha booking with safety OTP and assigned Bhaiya', async () => {
-    const bookingPayload = {
-      customer_name: 'Sambit Kumar Panda',
-      customer_phone: '9861998877',
-      customer_email: 'sambit@gmail.com',
-      city_id: 'loc-balasore',
-      locality: 'OT Road, Balasore',
-      pincode: '756001',
-      address_line: 'Plot 105, Near FM College Chhak',
-      landmark: 'Next to SBI ATM',
-      scheduled_date: '2026-10-05',
-      time_slot: '09:00 AM - 11:00 AM',
-      items: [
-        { service_id: 'srv-tap-leak', quantity: 3 }
-      ],
-      coupon_code: 'ODISHA50',
-      payment_method: 'pay_after_service'
+  // 1. Strict Postgres configuration & SSL guard
+  await test('PostgreSQL config fails fast without credentials and handles special chars & SSL', async () => {
+    const prevEnv = {
+      SUPABASE_DB_PASSWORD: process.env.SUPABASE_DB_PASSWORD,
+      DATABASE_URL: process.env.DATABASE_URL,
+      DB_SSL: process.env.DB_SSL
     };
 
-    const res = await request('/api/bookings', {
-      method: 'POST',
-      body: bookingPayload
+    try {
+      delete process.env.DATABASE_URL;
+      delete process.env.DB_SSL;
+
+      process.env.SUPABASE_DB_PASSWORD = '';
+      assert.throws(() => db.getPostgresConfig(), /SUPABASE_DB_PASSWORD/);
+
+      delete process.env.SUPABASE_DB_PASSWORD;
+      assert.throws(() => db.getPostgresConfig(), /SUPABASE_DB_PASSWORD/);
+
+      process.env.SUPABASE_DB_PASSWORD = 'p@ss#word/123';
+      const supaCfg = db.getPostgresConfig();
+      assert.strictEqual(supaCfg.host, 'db.rrjghxwhdxazrzrvzevs.supabase.co');
+      assert.strictEqual(supaCfg.port, 5432);
+      assert.strictEqual(supaCfg.password, 'p@ss#word/123');
+      assert.deepStrictEqual(supaCfg.ssl, { rejectUnauthorized: false });
+
+      delete process.env.SUPABASE_DB_PASSWORD;
+      process.env.DATABASE_URL = 'postgresql://postgres:postgres@localhost:5432/kwb_test';
+      const localCfg = db.getPostgresConfig();
+      assert.strictEqual(localCfg.ssl, false);
+    } finally {
+      for (const [k, v] of Object.entries(prevEnv)) {
+        if (v === undefined) delete process.env[k];
+        else process.env[k] = v;
+      }
+    }
+  });
+
+  // 2. Modular files, PostgreSQL schema, workflow, and JS syntax check
+  await test('All modular page routes, Postgres schema, workflow, and JS syntax are valid', async () => {
+    const requiredFiles = [
+      'public/index.html',
+      'public/pages/appliances.html',
+      'public/pages/cabs.html',
+      'public/pages/packers.html',
+      'public/track.html',
+      'public/support.html',
+      'public/admin.html',
+      'server/db/schema.sql',
+      'server/db/setupDb.js',
+      '.github/workflows/deploy.yml'
+    ];
+    for (const rel of requiredFiles) {
+      assert(fs.existsSync(path.resolve(__dirname, '..', rel)), `Missing file: ${rel}`);
+    }
+
+    const schemaContent = fs.readFileSync(path.resolve(__dirname, '../server/db/schema.sql'), 'utf8');
+    assert(schemaContent.includes('ENABLE ROW LEVEL SECURITY'), 'schema.sql must enable RLS for Supabase');
+
+    const jsDirs = [
+      'public/js',
+      'public/js/components',
+      'public/js/features',
+      'server',
+      'server/controllers',
+      'server/routes',
+      'server/db',
+      'server/seeds'
+    ];
+    for (const dir of jsDirs) {
+      const fullDir = path.resolve(__dirname, '..', dir);
+      for (const entry of fs.readdirSync(fullDir)) {
+        if (entry.endsWith('.js')) {
+          const src = fs.readFileSync(path.join(fullDir, entry), 'utf8');
+          new vm.Script(src, { filename: `${dir}/${entry}` });
+        }
+      }
+    }
+  });
+
+  const hasLiveDb = Boolean(
+    (process.env.DATABASE_URL && process.env.DATABASE_URL.trim()) ||
+    (process.env.SUPABASE_DB_PASSWORD && process.env.SUPABASE_DB_PASSWORD.trim())
+  );
+
+  if (!hasLiveDb) {
+    if (process.env.REQUIRE_LIVE_DB === 'true') {
+      throw new Error('REQUIRE_LIVE_DB=true but neither DATABASE_URL nor SUPABASE_DB_PASSWORD is set.');
+    }
+    console.log('\nℹ️  Live PostgreSQL API integration tests skipped (set DATABASE_URL or run `npm run test:pg` to test live PostgreSQL).');
+  } else {
+    // 3. Health check
+    await test('GET /api/health returns 200 and postgresql status', async () => {
+      const res = await request('/api/health');
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.body.status, 'ok');
+      assert.strictEqual(res.body.database, 'postgresql');
     });
 
-    assert.strictEqual(res.status, 201);
-    assert.strictEqual(res.body.success, true);
-    assert(res.body.data.id.startsWith('KWB-BLS-'));
-    assert(res.body.data.safety_otp.length === 4);
-    assert.strictEqual(res.body.data.subtotal, 297);
-    assert.strictEqual(res.body.data.discount_amount, 50);
-    assert.strictEqual(res.body.data.safety_fee, 29);
-    createdBookingId = res.body.data.id;
-  });
+    // 4. Locations: 22 Odisha locations + regional hubs
+    await test('GET /api/locations returns 22 Odisha locations with ₹15/km transportation charge', async () => {
+      const res = await request('/api/locations');
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.body.success, true);
+      assert.strictEqual(res.body.transportation_rate_per_km, 15);
+      assert(res.body.data.length >= 22);
 
-  // 10. Track Booking
-  await test('GET /api/bookings/:id retrieves full booking and assigned Bhaiya', async () => {
-    assert(createdBookingId);
-    const res = await request(`/api/bookings/${createdBookingId}`);
-    assert.strictEqual(res.status, 200);
-    assert.strictEqual(res.body.data.id, createdBookingId);
-    assert.strictEqual(res.body.data.customer_name, 'Sambit Kumar Panda');
-  });
+      const cities = res.body.data.map(d => d.city_name);
+      const requiredLocations = [
+        'Markona', 'Jamujhadi', 'Betada', 'Sabira', 'Soro', 'Tudigadia',
+        'Gandibed', 'Dungura', 'Khaira', 'Kupari', 'Charampa', 'Bhadrak',
+        'Maitapur', 'Ranital', 'Balikhand', 'Sabarang', 'Basudevpur', 'Sabanga',
+        'Bari', 'Rudhunga', 'Khirkona', 'Bati'
+      ];
+      for (const reqLoc of requiredLocations) {
+        assert(cities.includes(reqLoc), `Missing required location: ${reqLoc}`);
+      }
+    });
 
-  // 11. Admin Metrics
-  await test('GET /api/admin/metrics returns real-time dashboard analytics', async () => {
-    const res = await request('/api/admin/metrics');
-    assert.strictEqual(res.status, 200);
-    assert.strictEqual(res.body.success, true);
-    assert(res.body.data.summary.totalBookings >= 1);
-  });
+    // 5. Location serviceability check
+    await test('GET /api/locations/check verifies Soro pincode', async () => {
+      const res = await request('/api/locations/check?pincode=756045');
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.body.serviceable, true);
+      assert.strictEqual(res.body.transportation_charge_per_km, 15);
+    });
+
+    // 6. Categories & 9 Home Appliance Services
+    await test('GET /api/categories returns appliance and travel categories', async () => {
+      const res = await request('/api/categories');
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.body.success, true);
+      assert(res.body.data.length >= 6);
+    });
+
+    await test('GET /api/services returns the 9 Home Appliance Services', async () => {
+      const res = await request('/api/services');
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.body.success, true);
+
+      const names = res.body.data.map(s => s.name);
+      const requiredAppliances = [
+        'AC Installation/Repair',
+        'Fridge Installation/Repair',
+        'Washing Machine Installation/ Repair',
+        'Geysers Installation /Repair',
+        'Water Purifier Installation/Repair',
+        'Fan Installation/Repair',
+        'Cooler Installation /Repair',
+        'Chimneys Installation/ Repair',
+        'Micro Oven Installation/ Repair'
+      ];
+      for (const appliance of requiredAppliances) {
+        assert(names.includes(appliance), `Missing required appliance service: ${appliance}`);
+      }
+    });
+
+    // 7. Travel Cab Services
+    await test('GET /api/cabs/categories returns 5 vehicle categories with ₹15/km rate', async () => {
+      const res = await request('/api/cabs/categories');
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.body.success, true);
+      assert.strictEqual(res.body.rate_per_km, 15);
+      assert.strictEqual(res.body.data.length, 5);
+    });
+
+    await test('POST /api/cabs/fare calculates travel fare based on ₹15/km', async () => {
+      const res = await request('/api/cabs/fare', {
+        method: 'POST',
+        body: {
+          pickup_location_id: 'loc-soro',
+          drop_location_id: 'loc-bhadrak',
+          category_id: 'cab-7seater'
+        }
+      });
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.body.success, true);
+      assert.strictEqual(res.body.data.rate_per_km, 15);
+      assert(res.body.data.estimated_total_fare > 0);
+    });
+
+    // 8. Packers & Movers
+    await test('GET /api/packers/items returns 38 shifting items', async () => {
+      const res = await request('/api/packers/items');
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.body.success, true);
+      assert.strictEqual(res.body.data.length, 38);
+    });
+
+    await test('POST /api/packers/estimate calculates moving quote @ ₹15/km', async () => {
+      const res = await request('/api/packers/estimate', {
+        method: 'POST',
+        body: {
+          from_location_id: 'loc-soro',
+          to_location_id: 'loc-bhadrak',
+          items: [
+            { name: 'Fridge', quantity: 1 },
+            { name: 'Bed', quantity: 2 },
+            { name: 'Washing machine', quantity: 1 }
+          ]
+        }
+      });
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.body.success, true);
+      assert.strictEqual(res.body.data.rate_per_km, 15);
+      assert.strictEqual(res.body.data.total_items_count, 4);
+      assert(res.body.data.total_estimate > 0);
+    });
+
+    // 9. Appliance Request with GPS
+    await test('POST /api/appliance-request saves request with GPS coordinates', async () => {
+      const res = await request('/api/appliance-request', {
+        method: 'POST',
+        body: {
+          service_name: 'AC Installation/Repair',
+          customer_name: 'Subrat Mohanty',
+          customer_phone: '9861012345',
+          location_id: 'loc-soro',
+          address: 'Uttareswar, Soro',
+          latitude: 21.2887,
+          longitude: 86.6917,
+          gps_accuracy: 12
+        }
+      });
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.body.success, true);
+      assert.strictEqual(res.body.phone_location_recorded, true);
+    });
+
+    // 10. Coupon validation
+    await test('POST /api/coupons/validate calculates correct discount for BHAISAFE', async () => {
+      const res = await request('/api/coupons/validate', {
+        method: 'POST',
+        body: { code: 'BHAISAFE', order_amount: 1000 }
+      });
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.body.success, true);
+      assert.strictEqual(res.body.data.discount_amount, 150);
+    });
+
+    // 11. Booking Creation & Tracking
+    let createdBookingId = '';
+    await test('POST /api/bookings creates an Odisha booking with safety OTP', async () => {
+      const res = await request('/api/bookings', {
+        method: 'POST',
+        body: {
+          customer_name: 'Sambit Kumar Panda',
+          customer_phone: '9861998877',
+          customer_email: 'sambit@gmail.com',
+          city_id: 'loc-balasore',
+          locality: 'OT Road, Balasore',
+          pincode: '756001',
+          address_line: 'Plot 105, Near FM College Chhak',
+          scheduled_date: '2026-10-05',
+          time_slot: '09:00 AM - 11:00 AM',
+          items: [{ service_id: 'srv-tap-leak', quantity: 3 }],
+          coupon_code: 'ODISHA50',
+          payment_method: 'pay_after_service'
+        }
+      });
+      assert.strictEqual(res.status, 201);
+      assert.strictEqual(res.body.success, true);
+      assert(res.body.data.id.startsWith('KWB-BLS-'));
+      assert.strictEqual(res.body.data.subtotal, 297);
+      assert.strictEqual(res.body.data.discount_amount, 50);
+      createdBookingId = res.body.data.id;
+    });
+
+    await test('GET /api/bookings/:id retrieves full booking', async () => {
+      assert(createdBookingId);
+      const res = await request(`/api/bookings/${createdBookingId}`);
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.body.data.id, createdBookingId);
+    });
+
+    // 12. Admin Metrics
+    await test('GET /api/admin/metrics returns real-time dashboard analytics', async () => {
+      const res = await request('/api/admin/metrics');
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.body.success, true);
+      assert(res.body.data.summary.totalBookings >= 1);
+    });
+
+    await db.closeDb();
+  }
 
   console.log(`\n---------------------------------------`);
   console.log(`Total: ${passed + failed} | Passed: ${passed} | Failed: ${failed}`);

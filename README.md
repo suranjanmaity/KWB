@@ -77,7 +77,7 @@ The platform embraces the official theme from `hero.png`:
 | **Frontend** | HTML5, Vanilla ES6 JavaScript | Maximum performance, zero framework bloat, fast load on Indian mobile 4G/5G networks |
 | **Styling** | Vanilla CSS3 (Custom Design System) | Full control over aesthetics, CSS variables, glassmorphism, responsive grid & mobile bottom navigation |
 | **Backend** | Node.js (v20+ / v22), Express.js | High concurrency, lightweight REST API architecture |
-| **Database** | SQLite via `better-sqlite3` | Zero-configuration, ACID compliant, embedded ultra-fast file DB (production upgradable to PostgreSQL) |
+| **Database** | Supabase PostgreSQL via `pg` | Managed PostgreSQL with `pg.Pool` connection pooling, indexed foreign keys, and Row Level Security (RLS) |
 | **Container** | Docker & Docker Compose | 1-command containerized production deployment |
 
 ---
@@ -96,15 +96,17 @@ npm install
 ```
 
 ### 2. Run Database & Seed
-The database initializes and seeds itself automatically on first run:
+Configure `SUPABASE_DB_PASSWORD` (or `DATABASE_URL`) in `.env` and initialize PostgreSQL:
 ```bash
-node server/db/database.js
+npm run db:setup
 ```
 
 ### 3. Run Automated Tests
-Verify all 11 API endpoints and Odisha workflows:
+Verify syntax, configuration guards, and PostgreSQL API tests (`npm run test:pg` spins up a local Postgres container via Docker):
 ```bash
 npm test
+# or with a live Docker PostgreSQL container:
+npm run test:pg
 ```
 
 ### 4. Start Development Server
@@ -125,9 +127,9 @@ Access the application in your browser:
 
 Run with Docker Compose:
 ```bash
-docker-compose up -d --build
+SUPABASE_DB_PASSWORD='your-password' docker-compose up -d --build
 ```
-The application will be live at `http://localhost:3000` with the SQLite database persisted inside the `kwb-data` volume.
+The application will be live at `http://localhost:3000` connected to your Supabase PostgreSQL database.
 
 ---
 
@@ -159,9 +161,9 @@ KWB/
 │   │   ├── reviewsController.js      # Customer testimonials
 │   │   └── adminController.js        # KPI metrics & analytics
 │   ├── db/
-│   │   ├── schema.sql        # Relational SQLite database schema
-│   │   ├── database.js       # SQLite connection & auto-seeding
-│   │   └── kwb.sqlite        # SQLite database file
+│   │   ├── schema.sql        # Relational PostgreSQL database schema (with RLS)
+│   │   ├── setupDb.js        # Standalone PostgreSQL schema & seed runner
+│   │   └── database.js       # pg.Pool connection & auto-seeding
 │   └── seeds/
 │       └── seedData.js       # Rich seed data for Odisha cities & services
 ├── public/

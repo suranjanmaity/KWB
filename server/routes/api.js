@@ -62,14 +62,14 @@ router.post('/reviews', reviewsController.createReview);
 // 11. Admin & Operations
 router.get('/admin/metrics', adminController.getMetrics);
 
-// Health check endpoint (verifies active DB connection)
+// Health check endpoint (verifies active PostgreSQL connection)
 router.get('/health', async (req, res) => {
   try {
     await db.queryOne('SELECT 1 as ok');
     res.json({
       status: 'ok',
       service: 'Kaam Wale Bhaiya (KWB) API',
-      database: db.isPostgres() ? 'supabase-postgres' : 'sqlite',
+      database: 'postgresql',
       region: 'Odisha (Markona, Soro, Bhadrak, Basudevpur & across 22 Hubs)',
       transportation_charge_per_km: 15,
       timestamp: new Date().toISOString()

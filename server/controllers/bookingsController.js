@@ -1,4 +1,4 @@
-// Bookings Controller (Async Postgres + SQLite compatible)
+// Bookings Controller (PostgreSQL)
 const db = require('../db/database');
 
 const generateOtp = () => Math.floor(1000 + Math.random() * 9000).toString();

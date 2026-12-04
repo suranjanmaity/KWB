@@ -7,7 +7,8 @@
     "start": "node server/app.js",
     "dev": "node server/app.js",
     "db:setup": "node server/db/setupDb.js",
-    "test": "node tests/api.test.js"
+    "test": "node tests/api.test.js",
+    "test:pg": "docker run -d --name kwb-pg-test -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=kwb_test -p 54329:5432 postgres:16-alpine && sleep 3 && DATABASE_URL=postgresql://postgres:postgres@localhost:54329/kwb_test REQUIRE_LIVE_DB=true npm test; rc=$?; docker rm -f kwb-pg-test >/dev/null 2>&1 || true; exit $rc"
   },
   "keywords": [
     "kaam-wale-bhaiya",
@@ -24,7 +25,6 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "better-sqlite3": "^13.0.3",
     "cors": "^2.8.6",
     "dotenv": "^18.0.5",
     "express": "^5.2.1",

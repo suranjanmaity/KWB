@@ -1,6 +1,6 @@
 # 🚀 Deployment Guide: Kaam Wale Bhaiya (KWB)
 
-This document provides step-by-step production deployment instructions for **Kaam Wale Bhaiya**. The application is packaged as a lightweight, high-performance Node.js service serving both static frontend assets and REST API endpoints, with an embedded SQLite database that requires zero external database installation for MVP.
+This document provides step-by-step production deployment instructions for **Kaam Wale Bhaiya**. The application is packaged as a lightweight, high-performance Node.js service serving both static frontend assets and REST API endpoints, backed by **Supabase PostgreSQL**.
 
 ---
 
@@ -51,20 +51,18 @@ git push -u origin main
    - **Runtime**: `Node`
    - **Build Command**: `npm ci`
    - **Start Command**: `npm start`
-   - **Plan**: `Free` or `Starter` ($7/mo with Persistent Disk)
+   - **Plan**: `Free` or `Starter`
 
-### Step 3: Add Persistent Disk (For Starter Plan)
-To persist SQLite database writes permanently across app restarts:
-1. Under **Disks**, click **Add Disk**.
-2. **Name**: `kwb_db_disk`
-3. **Mount Path**: `/app/server/db`
-4. **Size**: `1 GB` (More than sufficient for thousands of bookings)
-
-### Step 4: Environment Variables
+### Step 3: Environment Variables (Supabase PostgreSQL)
 Add the following in Render's **Environment** tab:
 ```ini
 NODE_ENV=production
 PORT=10000
+SUPABASE_DB_HOST=db.rrjghxwhdxazrzrvzevs.supabase.co
+SUPABASE_DB_PORT=5432
+SUPABASE_DB_NAME=postgres
+SUPABASE_DB_USER=postgres
+SUPABASE_DB_PASSWORD=<YOUR-SUPABASE-DB-PASSWORD>
 ```
 Click **Create Web Service**. Your app will deploy in ~90 seconds with an automatic `https://<your-service>.onrender.com` SSL URL!
 
@@ -76,7 +74,7 @@ Click **Create Web Service**. Your app will deploy in ~90 seconds with an automa
 2. Click **New Project ➔ Deploy from GitHub repo**.
 3. Select your repository.
 4. Railway will automatically detect Node.js 22 and execute `npm install` and `npm start`.
-5. Under **Settings ➔ Volumes**, click **Add Volume** and mount it to `/app/server/db`.
+5. Under **Variables**, add `SUPABASE_DB_HOST`, `SUPABASE_DB_PORT`, `SUPABASE_DB_NAME`, `SUPABASE_DB_USER`, and `SUPABASE_DB_PASSWORD`.
 6. Under **Networking**, click **Generate Domain** to get a public URL.
 
 ---
@@ -210,17 +208,11 @@ DEFAULT_CITY_ID=loc-bhubaneswar
 
 ## 7. Database Backup & Maintenance
 
-The SQLite database file is located at `server/db/kwb.sqlite`. Because SQLite uses WAL (Write-Ahead Logging), you can safely copy or backup the database while the application is running!
+The database runs on **Supabase PostgreSQL**. Automated daily backups and Point-in-Time Recovery (PITR) are managed from the Supabase Dashboard under **Database → Backups**.
 
-### Create Immediate Backup
+### Create Immediate Logical Backup (`pg_dump`)
 ```bash
-sqlite3 server/db/kwb.sqlite ".backup 'server/db/kwb_backup_$(date +%Y%m%d_%H%M%S).sqlite'"
-```
-
-### Automated Nightly Cron Backup (Ubuntu/Linux)
-Add to crontab via `crontab -e`:
-```bash
-0 2 * * * cp /var/www/kwb/server/db/kwb.sqlite /var/backups/kwb_$(date +\%F).sqlite
+pg_dump "$DATABASE_URL" --format=custom --file="kwb_backup_$(date +%Y%m%d_%H%M%S).dump"
 ```
 
 ---

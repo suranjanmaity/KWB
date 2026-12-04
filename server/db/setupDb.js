@@ -1,18 +1,20 @@
-// Standalone Database Setup & Seed Script (Supabase Postgres or Local SQLite)
+// Standalone PostgreSQL Database Setup & Seed Script
 require('dotenv').config();
 const db = require('./database');
 
 async function main() {
   try {
-    console.log(`🔌 Connecting to ${db.isPostgres() ? 'Supabase PostgreSQL' : 'Local SQLite'}...`);
+    const cfg = db.getPostgresConfig();
+    const target = cfg.host || 'DATABASE_URL';
+    console.log(`🔌 Connecting to PostgreSQL (${target})...`);
     await db.initDb();
 
-    const locCount = await db.queryOne('SELECT COUNT(*) as count FROM locations');
-    const srvCount = await db.queryOne('SELECT COUNT(*) as count FROM services');
-    const cabCount = await db.queryOne('SELECT COUNT(*) as count FROM cab_vehicles');
-    const packerCount = await db.queryOne('SELECT COUNT(*) as count FROM packer_items');
+    const locCount = await db.queryOne('SELECT COUNT(*) as count FROM public.locations');
+    const srvCount = await db.queryOne('SELECT COUNT(*) as count FROM public.services');
+    const cabCount = await db.queryOne('SELECT COUNT(*) as count FROM public.cab_vehicles');
+    const packerCount = await db.queryOne('SELECT COUNT(*) as count FROM public.packer_items');
 
-    console.log('📊 Database Verification Summary:');
+    console.log('📊 PostgreSQL Verification Summary:');
     console.log(`   - Locations:     ${locCount.count}`);
     console.log(`   - Services:      ${srvCount.count}`);
     console.log(`   - Cab Vehicles:  ${cabCount.count}`);

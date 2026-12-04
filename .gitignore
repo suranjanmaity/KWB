@@ -4,8 +4,5 @@ node_modules/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-server/db/*.sqlite-journal
-server/db/*.sqlite-wal
-server/db/*.sqlite-shm
 .agents/
 skills-lock.json

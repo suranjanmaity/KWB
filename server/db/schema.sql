@@ -1,26 +1,26 @@
--- Kaam Wale Bhaiya (KWB) Database Schema
--- Optimized for Odisha Home Services, Travel Cabs & Packers & Movers Marketplace
+-- Kaam Wale Bhaiya (KWB) PostgreSQL Schema (Supabase Compatible)
+-- Follows Supabase Postgres Best Practices: lowercase identifiers, indexed FKs, timestamptz, numeric, and RLS enabled
 
 -- 1. Locations Table
-CREATE TABLE IF NOT EXISTS locations (
+CREATE TABLE IF NOT EXISTS public.locations (
     id TEXT PRIMARY KEY,
     city_name TEXT NOT NULL,
     city_name_odia TEXT NOT NULL,
     city_name_hindi TEXT NOT NULL,
     state TEXT DEFAULT 'Odisha',
     is_active INTEGER DEFAULT 1,
-    pincodes TEXT NOT NULL, -- JSON array of pincodes
-    popular_areas TEXT NOT NULL, -- JSON array of locality names
+    pincodes TEXT NOT NULL,
+    popular_areas TEXT NOT NULL,
     partner_count INTEGER DEFAULT 25,
     average_eta_minutes INTEGER DEFAULT 45,
-    transportation_charge_per_km REAL DEFAULT 15,
-    latitude REAL,
-    longitude REAL,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    transportation_charge_per_km DOUBLE PRECISION DEFAULT 15,
+    latitude DOUBLE PRECISION,
+    longitude DOUBLE PRECISION,
+    created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 -- 2. Categories Table
-CREATE TABLE IF NOT EXISTS categories (
+CREATE TABLE IF NOT EXISTS public.categories (
     id TEXT PRIMARY KEY,
     slug TEXT UNIQUE NOT NULL,
     name TEXT NOT NULL,
@@ -30,35 +30,34 @@ CREATE TABLE IF NOT EXISTS categories (
     icon TEXT NOT NULL,
     discount_badge TEXT,
     sort_order INTEGER DEFAULT 0,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 -- 3. Services Table
-CREATE TABLE IF NOT EXISTS services (
+CREATE TABLE IF NOT EXISTS public.services (
     id TEXT PRIMARY KEY,
-    category_id TEXT NOT NULL,
+    category_id TEXT NOT NULL REFERENCES public.categories (id),
     slug TEXT UNIQUE NOT NULL,
     name TEXT NOT NULL,
     name_odia TEXT NOT NULL,
     name_hindi TEXT NOT NULL,
-    price REAL NOT NULL,
-    original_price REAL NOT NULL,
+    price DOUBLE PRECISION NOT NULL,
+    original_price DOUBLE PRECISION NOT NULL,
     duration_minutes INTEGER DEFAULT 60,
-    rating REAL DEFAULT 4.8,
+    rating DOUBLE PRECISION DEFAULT 4.8,
     review_count INTEGER DEFAULT 120,
     warranty_days INTEGER DEFAULT 30,
     badge TEXT,
     short_description TEXT NOT NULL,
-    inclusions TEXT NOT NULL, -- JSON array
-    exclusions TEXT NOT NULL, -- JSON array
+    inclusions TEXT NOT NULL,
+    exclusions TEXT NOT NULL,
     image_url TEXT,
     is_active INTEGER DEFAULT 1,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (category_id) REFERENCES categories (id)
+    created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 -- 4. Travel Cab Vehicles Table
-CREATE TABLE IF NOT EXISTS cab_vehicles (
+CREATE TABLE IF NOT EXISTS public.cab_vehicles (
     id TEXT PRIMARY KEY,
     category_id TEXT NOT NULL,
     vehicle_model TEXT NOT NULL,
@@ -66,63 +65,62 @@ CREATE TABLE IF NOT EXISTS cab_vehicles (
     location_id TEXT NOT NULL,
     location_name TEXT NOT NULL,
     seating_capacity INTEGER NOT NULL,
-    rate_per_km REAL DEFAULT 15,
-    base_fare REAL DEFAULT 50,
+    rate_per_km DOUBLE PRECISION DEFAULT 15,
+    base_fare DOUBLE PRECISION DEFAULT 50,
     driver_name TEXT NOT NULL,
     driver_phone TEXT NOT NULL,
-    driver_rating REAL DEFAULT 4.9,
+    driver_rating DOUBLE PRECISION DEFAULT 4.9,
     photo_url TEXT,
     is_available INTEGER DEFAULT 1,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 -- 5. Packer Items Catalog Table
-CREATE TABLE IF NOT EXISTS packer_items (
+CREATE TABLE IF NOT EXISTS public.packer_items (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
     name_odia TEXT,
     category TEXT NOT NULL,
-    volume_cft REAL DEFAULT 5,
-    approx_weight_kg REAL DEFAULT 10,
+    volume_cft DOUBLE PRECISION DEFAULT 5,
+    approx_weight_kg DOUBLE PRECISION DEFAULT 10,
     icon TEXT DEFAULT '📦'
 );
 
 -- 6. Technicians / Kaamdar Bhaiyas Table
-CREATE TABLE IF NOT EXISTS technicians (
+CREATE TABLE IF NOT EXISTS public.technicians (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
     phone TEXT NOT NULL,
-    city_id TEXT NOT NULL,
+    city_id TEXT NOT NULL REFERENCES public.locations (id),
     specialty TEXT NOT NULL,
-    rating REAL DEFAULT 4.9,
+    rating DOUBLE PRECISION DEFAULT 4.9,
     jobs_completed INTEGER DEFAULT 150,
     photo_url TEXT,
     police_verified INTEGER DEFAULT 1,
     is_available INTEGER DEFAULT 1,
     languages TEXT DEFAULT 'Odia, Hindi, English',
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (city_id) REFERENCES locations (id)
+    created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 -- 7. Coupons Table
-CREATE TABLE IF NOT EXISTS coupons (
+CREATE TABLE IF NOT EXISTS public.coupons (
     code TEXT PRIMARY KEY,
-    discount_type TEXT NOT NULL, -- 'percentage' | 'fixed'
-    discount_value REAL NOT NULL,
-    min_order_amount REAL DEFAULT 0,
-    max_discount REAL DEFAULT 500,
+    discount_type TEXT NOT NULL,
+    discount_value DOUBLE PRECISION NOT NULL,
+    min_order_amount DOUBLE PRECISION DEFAULT 0,
+    max_discount DOUBLE PRECISION DEFAULT 500,
     description TEXT,
     is_active INTEGER DEFAULT 1,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 -- 8. Bookings Table
-CREATE TABLE IF NOT EXISTS bookings (
+CREATE TABLE IF NOT EXISTS public.bookings (
     id TEXT PRIMARY KEY,
     customer_name TEXT NOT NULL,
     customer_phone TEXT NOT NULL,
     customer_email TEXT,
-    city_id TEXT NOT NULL,
+    city_id TEXT NOT NULL REFERENCES public.locations (id),
     locality TEXT NOT NULL,
     pincode TEXT NOT NULL,
     address_line TEXT NOT NULL,
@@ -130,41 +128,39 @@ CREATE TABLE IF NOT EXISTS bookings (
     alternate_phone TEXT,
     scheduled_date TEXT NOT NULL,
     time_slot TEXT NOT NULL,
-    items TEXT NOT NULL, -- JSON array of booked items
-    subtotal REAL NOT NULL,
-    discount_amount REAL DEFAULT 0,
-    safety_fee REAL DEFAULT 29,
-    tax_amount REAL DEFAULT 0,
-    total_amount REAL NOT NULL,
+    items TEXT NOT NULL,
+    subtotal DOUBLE PRECISION NOT NULL,
+    discount_amount DOUBLE PRECISION DEFAULT 0,
+    safety_fee DOUBLE PRECISION DEFAULT 29,
+    tax_amount DOUBLE PRECISION DEFAULT 0,
+    total_amount DOUBLE PRECISION NOT NULL,
     coupon_code TEXT,
-    status TEXT DEFAULT 'pending', -- pending, confirmed, assigned, en_route, in_progress, completed, cancelled
-    payment_method TEXT DEFAULT 'pay_after_service', -- pay_after_service, online_upi
-    payment_status TEXT DEFAULT 'pending', -- pending, paid
-    assigned_technician_id TEXT,
+    status TEXT DEFAULT 'pending',
+    payment_method TEXT DEFAULT 'pay_after_service',
+    payment_status TEXT DEFAULT 'pending',
+    assigned_technician_id TEXT REFERENCES public.technicians (id),
     safety_otp TEXT NOT NULL,
     notes TEXT,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (city_id) REFERENCES locations (id),
-    FOREIGN KEY (assigned_technician_id) REFERENCES technicians (id)
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 -- 9. Queries / Callback Requests Table
-CREATE TABLE IF NOT EXISTS queries (
+CREATE TABLE IF NOT EXISTS public.queries (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
     phone TEXT NOT NULL,
     city TEXT NOT NULL,
     service_needed TEXT,
-    query_type TEXT DEFAULT 'general_inquiry', -- general_inquiry, emergency_callback, quote_request, appliance_request, cab_request, packer_request
+    query_type TEXT DEFAULT 'general_inquiry',
     message TEXT NOT NULL,
-    status TEXT DEFAULT 'open', -- open, contacted, resolved
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    status TEXT DEFAULT 'open',
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 -- 10. Customer Reviews Table
-CREATE TABLE IF NOT EXISTS reviews (
+CREATE TABLE IF NOT EXISTS public.reviews (
     id TEXT PRIMARY KEY,
     booking_id TEXT,
     customer_name TEXT NOT NULL,
@@ -173,15 +169,28 @@ CREATE TABLE IF NOT EXISTS reviews (
     rating INTEGER NOT NULL,
     comment TEXT NOT NULL,
     verified_customer INTEGER DEFAULT 1,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- Indexes for lightning fast lookups
-CREATE INDEX IF NOT EXISTS idx_services_category ON services (category_id);
-CREATE INDEX IF NOT EXISTS idx_bookings_phone ON bookings (customer_phone);
-CREATE INDEX IF NOT EXISTS idx_bookings_status ON bookings (status);
-CREATE INDEX IF NOT EXISTS idx_bookings_city ON bookings (city_id);
-CREATE INDEX IF NOT EXISTS idx_technicians_city ON technicians (city_id);
-CREATE INDEX IF NOT EXISTS idx_queries_status ON queries (status);
-CREATE INDEX IF NOT EXISTS idx_cab_vehicles_location ON cab_vehicles (location_id);
-CREATE INDEX IF NOT EXISTS idx_cab_vehicles_category ON cab_vehicles (category_id);
+-- Indexes (including all Foreign Keys and lookup columns)
+CREATE INDEX IF NOT EXISTS idx_services_category ON public.services (category_id);
+CREATE INDEX IF NOT EXISTS idx_bookings_phone ON public.bookings (customer_phone);
+CREATE INDEX IF NOT EXISTS idx_bookings_status ON public.bookings (status);
+CREATE INDEX IF NOT EXISTS idx_bookings_city ON public.bookings (city_id);
+CREATE INDEX IF NOT EXISTS idx_bookings_tech ON public.bookings (assigned_technician_id);
+CREATE INDEX IF NOT EXISTS idx_technicians_city ON public.technicians (city_id);
+CREATE INDEX IF NOT EXISTS idx_queries_status ON public.queries (status);
+CREATE INDEX IF NOT EXISTS idx_cab_vehicles_location ON public.cab_vehicles (location_id);
+CREATE INDEX IF NOT EXISTS idx_cab_vehicles_category ON public.cab_vehicles (category_id);
+
+-- Enable Row Level Security (RLS) on all tables in public schema
+ALTER TABLE public.locations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.categories ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.services ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.cab_vehicles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.packer_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.technicians ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.coupons ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.bookings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.queries ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.reviews ENABLE ROW LEVEL SECURITY;
