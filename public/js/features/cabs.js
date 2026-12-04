@@ -154,8 +154,10 @@ window.kwbCabs = {
 
     if (catContainer) {
       catContainer.querySelectorAll('.cab-pastel-card').forEach((card) => {
-        const text = card.textContent.toLowerCase();
-        const match = !q || text.includes(q);
+        const text = card.textContent || '';
+        const isAuto = card.getAttribute('data-cab-id') === 'cab-autorickshaw';
+        const extra = isAuto ? 'auto rickshaw three wheeler local' : 'car taxi vehicle gadi airport outstation rental tour';
+        const match = !q || (window.kwbSearch ? window.kwbSearch.matches(q, text, extra) : text.toLowerCase().includes(q));
         card.style.display = match ? 'flex' : 'none';
         if (match) visibleCats += 1;
       });
@@ -165,8 +167,8 @@ window.kwbCabs = {
     if (list) {
       let visibleVehicles = 0;
       list.querySelectorAll('.cab-vehicle-card').forEach((card) => {
-        const text = card.textContent.toLowerCase();
-        const match = !q || text.includes(q);
+        const text = card.textContent || '';
+        const match = !q || (window.kwbSearch ? window.kwbSearch.matches(q, text, 'car cab taxi vehicle ride') : text.toLowerCase().includes(q));
         card.style.display = match ? 'flex' : 'none';
         if (match) visibleVehicles += 1;
       });

@@ -369,32 +369,92 @@ window.kwbHome = {
       filtered = filtered.filter(s => s.category_id === window.kwbState.activeCategory);
     }
     if (q) {
-      filtered = filtered.filter(s => {
-        const inclusions = Array.isArray(s.inclusions) ? s.inclusions.join(' ') : '';
-        const hay = `${s.name} ${s.name_odia || ''} ${s.short_description || ''} ${inclusions}`.toLowerCase();
-        return hay.includes(q);
-      });
+      filtered = filtered
+        .map(s => {
+          const inclusions = Array.isArray(s.inclusions) ? s.inclusions.join(' ') : '';
+          const score = window.kwbSearch
+            ? window.kwbSearch.score(q, `${s.name} ${s.name_odia || ''}`, `${s.short_description || ''} ${inclusions} ${s.category_id || ''}`)
+            : (`${s.name} ${s.name_odia || ''} ${s.short_description || ''} ${inclusions}`.toLowerCase().includes(q) ? 1 : 0);
+          return { s, score };
+        })
+        .filter(x => x.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .map(x => x.s);
     }
-    this.renderServices(filtered);
+    this.renderServices(filtered, q);
   },
 
-  renderServices(servicesList) {
+  renderServices(servicesList, searchQuery = '') {
     const container = document.getElementById('services-cards-grid');
     if (!container) return;
 
-    if (servicesList.length === 0) {
+    const q = (searchQuery || window.kwbState.searchQuery || '').trim().toLowerCase();
+    let pillarCardsHtml = '';
+    if (q && window.kwbSearch) {
+      const dedicatedPillars = [
+        {
+          href: '/cabs',
+          theme: 'pillar-mint',
+          badge: '🚖 Travel Cab & Car Rental',
+          title: 'Travel Cab Service (₹15/km)',
+          desc: 'Book Cars (5/7/9 Seater Sedan, Ertiga, Bolero), Tempo Traveller & Autorickshaw across 22 Odisha hubs.',
+          cta: 'Browse Cars & Cabs →',
+          keywords: 'car cars cab cabs taxi sedan hatchback suv ertiga bolero swift dzire traveller auto autorickshaw trip outstation airport ride driver gadi'
+        },
+        {
+          href: '/packers',
+          theme: 'pillar-cream',
+          badge: '🚚 Home Shifting & Movers',
+          title: 'Packer & Movers Service (₹15/km)',
+          desc: 'Safe packing & shifting for furniture, fridge, bed, godrej, TV, sofa & bikes with instant quote.',
+          cta: 'Calculate Moving Quote →',
+          keywords: 'pack packer packers move mover movers shifting relocate luggage furniture bed godrej almirah almira cupboard tv sofa bike transport'
+        },
+        {
+          href: '/appliances',
+          theme: 'pillar-blue',
+          badge: '🔧 9 Doorstep Appliances',
+          title: 'Home Appliances Repair & Installation',
+          desc: 'AC, Fridge, Washing Machine, Geyser, Chimney, Microwave, RO Water Purifier, Fan & Cooler with Phone GPS.',
+          cta: 'Book Appliance Service →',
+          keywords: 'appliance appliances ac air conditioner fridge refrigerator washing machine geyser heater chimney microwave oven ro water purifier fan cooler'
+        }
+      ];
+      const matchedPillars = dedicatedPillars
+        .map(p => ({ p, score: window.kwbSearch.score(q, p.title, `${p.desc} ${p.keywords}`) }))
+        .filter(x => x.score > 0)
+        .sort((a, b) => b.score - a.score);
+
+      pillarCardsHtml = matchedPillars.map(({ p }) => `
+        <a href="${p.href}" class="service-rate-card" style="border: 2px solid var(--navy-primary); background: #F8FBFF;">
+          <div class="service-card-body" style="justify-content: space-between; gap: 0.75rem;">
+            <div>
+              <div class="badge badge-amber" style="margin-bottom: 0.5rem;">${p.badge}</div>
+              <h3 class="service-card-title" style="font-size: 1.08rem;">${p.title}</h3>
+              <p class="service-card-desc" style="-webkit-line-clamp: 3; margin-top: 0.35rem;">${p.desc}</p>
+            </div>
+            <div class="service-card-footer">
+              <span class="price-current" style="font-size: 0.9rem; color: var(--accent-blue);">Dedicated Booking</span>
+              <span class="btn btn-primary btn-sm btn-pill">${p.cta}</span>
+            </div>
+          </div>
+        </a>
+      `).join('');
+    }
+
+    if (servicesList.length === 0 && !pillarCardsHtml) {
       container.innerHTML = `
         <div style="grid-column: 1 / -1; text-align: center; padding: 2.5rem; background:#FFFFFF; border-radius:var(--radius-lg); border: 1px dashed var(--border-subtle);">
           <div style="font-size:2rem; margin-bottom:0.4rem;">🔍</div>
           <h3>No matching services</h3>
-          <p style="color:var(--text-muted); margin-top:0.25rem; margin-bottom:1rem;">Try searching AC, Fridge, Cab, or Packers above.</p>
+          <p style="color:var(--text-muted); margin-top:0.25rem; margin-bottom:1rem;">Try searching AC, Car, Cab, Fridge, or Packers above.</p>
           <button type="button" class="btn btn-outline btn-sm btn-pill" onclick="kwbApp.clearSearch()">Clear Search</button>
         </div>
       `;
       return;
     }
 
-    container.innerHTML = servicesList.map(srv => window.kwbComponents.renderServiceCard(srv)).join('');
+    container.innerHTML = pillarCardsHtml + servicesList.map(srv => window.kwbComponents.renderServiceCard(srv)).join('');
     this.bindServiceCardEvents();
   },
 

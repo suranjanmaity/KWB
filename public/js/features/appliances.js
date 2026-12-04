@@ -84,7 +84,7 @@ window.kwbAppliances = {
     const svgHtml = window.kwbSvgIcons ? window.kwbSvgIcons.getApplianceSvg(srv.id) : '🔧';
 
     return `
-      <div class="appliance-pastel-card ${theme.bg}" onclick="kwbAppliances.openRequestModal('${srv.name}')" data-service-name="${srv.name}">
+      <div class="appliance-pastel-card ${theme.bg}" onclick="kwbAppliances.openRequestModal('${srv.name}')" data-service-name="${srv.name}" data-service-search="${srv.name} ${srv.name_odia || ''} ${srv.short_description || ''} ${srv.id || ''}">
         <div class="appliance-visual-stage">
           ${svgHtml}
           <div class="wrench-badge-circle ${theme.wrench}" title="Tap to book request">🔧</div>
@@ -107,8 +107,9 @@ window.kwbAppliances = {
 
     let visibleCount = 0;
     grid.querySelectorAll('.appliance-pastel-card').forEach(card => {
-      const name = (card.getAttribute('data-service-name') || '').toLowerCase();
-      const match = !q || name.includes(q);
+      const name = card.getAttribute('data-service-name') || '';
+      const extra = card.getAttribute('data-service-search') || '';
+      const match = !q || (window.kwbSearch ? window.kwbSearch.matches(q, name, extra) : name.toLowerCase().includes(q));
       card.style.display = match ? 'flex' : 'none';
       if (match) visibleCount += 1;
     });

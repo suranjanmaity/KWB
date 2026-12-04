@@ -145,7 +145,9 @@ window.kwbPackers = {
 
     const q = (filterQuery || '').trim().toLowerCase();
     const list = q
-      ? this.allPackerItems.filter((it) => `${it.name} ${it.name_odia || ''} ${it.category}`.toLowerCase().includes(q))
+      ? this.allPackerItems.filter((it) => window.kwbSearch
+        ? window.kwbSearch.matches(q, it.name, `${it.name_odia || ''} ${it.category}`)
+        : `${it.name} ${it.name_odia || ''} ${it.category}`.toLowerCase().includes(q))
       : this.allPackerItems;
 
     selectEl.innerHTML = `
@@ -170,9 +172,9 @@ window.kwbPackers = {
       return;
     }
 
-    const matches = this.allPackerItems.filter((it) =>
-      `${it.name} ${it.name_odia || ''} ${it.category}`.toLowerCase().includes(q)
-    );
+    const matches = this.allPackerItems.filter((it) => window.kwbSearch
+      ? window.kwbSearch.matches(q, it.name, `${it.name_odia || ''} ${it.category}`)
+      : `${it.name} ${it.name_odia || ''} ${it.category}`.toLowerCase().includes(q));
     chipsBox.style.display = 'flex';
     if (matches.length === 0) {
       chipsBox.innerHTML = `<span style="font-size:0.82rem; color:var(--text-muted);">No moving items match "${q}". <button type="button" class="btn btn-outline btn-sm btn-pill" onclick="kwbApp.clearSearch()">Clear</button></span>`;
