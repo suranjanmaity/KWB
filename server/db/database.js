@@ -339,7 +339,7 @@ async function seedDatabase() {
   await ensureSeedAccount({
     id: 'emp-admin-1',
     fullName: 'KWB Operations Admin',
-    phone: resolveValidPhone(process.env.ADMIN_PHONE, '7008982174', 'ADMIN_PHONE'),
+    phone: resolveValidPhone(process.env.ADMIN_PHONE, '7873675069', 'ADMIN_PHONE'),
     email: ((process.env.ADMIN_EMAIL || '').trim() || 'admin@kaamwalebhaiya.in').toLowerCase(),
     role: 'admin',
     password: (process.env.ADMIN_PASSWORD || '').trim() || 'KwbAdmin@2026'
@@ -348,7 +348,7 @@ async function seedDatabase() {
   await ensureSeedAccount({
     id: 'emp-staff-1',
     fullName: 'Soro Dispatch Supervisor',
-    phone: resolveValidPhone(process.env.EMPLOYEE_PHONE, '9861000002', 'EMPLOYEE_PHONE'),
+    phone: resolveValidPhone(process.env.EMPLOYEE_PHONE, '7008982174', 'EMPLOYEE_PHONE'),
     email: ((process.env.EMPLOYEE_EMAIL || '').trim() || 'dispatcher@kaamwalebhaiya.in').toLowerCase(),
     role: 'employee',
     password: (process.env.EMPLOYEE_PASSWORD || '').trim() || 'KwbStaff@2026'
