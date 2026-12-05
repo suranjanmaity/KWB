@@ -290,9 +290,15 @@ async function seedDatabase() {
     return normalizePhone(fallbackPhone);
   }
 
-  async function ensureSeedAccount({ id, fullName, phone, email, role, password }) {
+  async function ensureSeedAccount({ id, fullName, phone, email, role, password, passwordEnvName }) {
     const roleRow = await queryOne('SELECT COUNT(*) as count FROM public.users WHERE role = ?', [role]);
     if (Number(roleRow.count) > 0) return;
+
+    if (!password) {
+      const errMsg = `❌ Missing required ${passwordEnvName} environment variable: cannot seed initial ${role} account without an explicit password.`;
+      console.error(errMsg);
+      throw new Error(errMsg);
+    }
 
     const passwordHash = hashPassword(password);
     const byPhone = await queryOne('SELECT id, role, email FROM public.users WHERE phone = ? LIMIT 1', [phone]);
@@ -342,7 +348,8 @@ async function seedDatabase() {
     phone: resolveValidPhone(process.env.ADMIN_PHONE, '7873675069', 'ADMIN_PHONE'),
     email: ((process.env.ADMIN_EMAIL || '').trim() || 'admin@kaamwalebhaiya.in').toLowerCase(),
     role: 'admin',
-    password: (process.env.ADMIN_PASSWORD || '').trim() || 'KwbAdmin@2026'
+    password: (process.env.ADMIN_PASSWORD || '').trim(),
+    passwordEnvName: 'ADMIN_PASSWORD'
   });
 
   await ensureSeedAccount({
@@ -351,7 +358,8 @@ async function seedDatabase() {
     phone: resolveValidPhone(process.env.EMPLOYEE_PHONE, '7008982174', 'EMPLOYEE_PHONE'),
     email: ((process.env.EMPLOYEE_EMAIL || '').trim() || 'dispatcher@kaamwalebhaiya.in').toLowerCase(),
     role: 'employee',
-    password: (process.env.EMPLOYEE_PASSWORD || '').trim() || 'KwbStaff@2026'
+    password: (process.env.EMPLOYEE_PASSWORD || '').trim(),
+    passwordEnvName: 'EMPLOYEE_PASSWORD'
   });
 }
 

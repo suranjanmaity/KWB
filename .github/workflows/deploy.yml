@@ -132,9 +132,13 @@ jobs:
               -e EMPLOYEE_PASSWORD \
               kwb-app:${{ github.sha }}
           else
+            CI_ADMIN_PASSWORD="$(openssl rand -hex 12)A1"
+            CI_EMP_PASSWORD="$(openssl rand -hex 12)A1"
             docker run -d --name kwb-smoke --network host \
               -e PORT=3000 \
               -e DATABASE_URL=postgresql://postgres:postgres@localhost:5432/kwb_test \
+              -e ADMIN_PASSWORD="$CI_ADMIN_PASSWORD" \
+              -e EMPLOYEE_PASSWORD="$CI_EMP_PASSWORD" \
               kwb-app:${{ github.sha }}
           fi
           trap 'docker rm -f kwb-smoke' EXIT

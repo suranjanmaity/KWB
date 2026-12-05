@@ -1,5 +1,6 @@
 // Automated API & PostgreSQL Test Suite for Kaam Wale Bhaiya
 const assert = require('assert');
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -255,6 +256,12 @@ async function runTests() {
   } else if (!hasLiveDb) {
     throw new Error('REQUIRE_LIVE_DB=true but neither DATABASE_URL nor SUPABASE_DB_PASSWORD is set.');
   } else {
+    if (!process.env.ADMIN_PASSWORD || !process.env.ADMIN_PASSWORD.trim()) {
+      process.env.ADMIN_PASSWORD = `${crypto.randomBytes(12).toString('hex')}A1`;
+    }
+    if (!process.env.EMPLOYEE_PASSWORD || !process.env.EMPLOYEE_PASSWORD.trim()) {
+      process.env.EMPLOYEE_PASSWORD = `${crypto.randomBytes(12).toString('hex')}A1`;
+    }
     // 3. Health check
     await test('GET /api/health returns 200 and postgresql status', async () => {
       const res = await request('/api/health');
@@ -507,7 +514,7 @@ async function runTests() {
         method: 'POST',
         body: {
           identifier: process.env.ADMIN_EMAIL || 'admin@kaamwalebhaiya.in',
-          password: process.env.ADMIN_PASSWORD || 'KwbAdmin@2026',
+          password: process.env.ADMIN_PASSWORD,
           portal: 'employee'
         }
       });
