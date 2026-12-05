@@ -941,6 +941,71 @@
   margin-top: 1.25rem;
 }
 
+.packer-quote-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.packer-quote-stat {
+  min-width: 0;
+}
+
+.packer-quote-label {
+  font-size: 0.76rem;
+  opacity: 0.8;
+}
+
+.packer-quote-route {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #FBBF24;
+  margin-top: 0.15rem;
+  overflow-wrap: anywhere;
+}
+
+.packer-quote-highlight {
+  font-size: 0.98rem;
+  font-weight: 800;
+  margin-top: 0.15rem;
+}
+
+.packer-quote-total {
+  font-size: 1.45rem;
+  font-weight: 900;
+  color: #FFFFFF;
+  margin-top: 0.15rem;
+}
+
+.packer-quote-sub {
+  font-size: 0.76rem;
+  opacity: 0.82;
+  margin-top: 0.15rem;
+}
+
+.packer-quote-breakdown {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #A7F3D0;
+  margin-top: 0.15rem;
+}
+
+.packer-quote-notice {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.85rem;
+  font-size: 0.78rem;
+  color: #E2E8F0;
+  margin-bottom: 1rem;
+}
+
+.packer-quote-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
 /* ==========================================================================
    POPULAR SERVICES & NEED HELP BANNER (Images 16.40.16 & 16.41.03)
    ========================================================================== */

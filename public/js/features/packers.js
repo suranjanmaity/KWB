@@ -58,8 +58,7 @@ window.kwbPackers = {
             <div class="route-arrow-badge">➔</div>
             <div class="form-group" style="margin-bottom:0;">
               <label class="form-label">Enter TO Destination *</label>
-              <input type="text" id="packer-to-location" class="form-input" list="packer-to-suggestions" placeholder="Type destination city or area (e.g. Cuttack, Puri, Rourkela)" oninput="kwbPackers.scheduleQuote()" onchange="kwbPackers.calculateQuote()">
-              <datalist id="packer-to-suggestions"></datalist>
+              <input type="text" id="packer-to-location" class="form-input" placeholder="Type destination city, area, or full address" oninput="kwbPackers.scheduleQuote()" onchange="kwbPackers.calculateQuote()">
             </div>
           </div>
 
@@ -103,7 +102,9 @@ window.kwbPackers = {
             </div>
           </div>
 
-          <div class="packer-quote-card" id="packer-quote-output"></div>
+          <div class="packer-quote-card" id="packer-quote-output">
+            <div style="font-size:0.88rem; opacity:0.85;">Calculating shifting estimate...</div>
+          </div>
         </div>
 
         <div class="trust-strip-card">
@@ -279,6 +280,93 @@ window.kwbPackers = {
     }[ch]));
   },
 
+  buildLocalQuoteFallback(fromId, fromSelect, toLocation) {
+    let totalItemsCount = 0;
+    let totalVolumeCft = 0;
+    for (const it of this.selectedItems) {
+      const qty = parseInt(it.quantity, 10) || 1;
+      if (qty > 0) {
+        totalItemsCount += qty;
+        totalVolumeCft += (it.volume_cft || 5) * qty;
+      }
+    }
+
+    let recommendedVehicle = 'Tata Ace (Chota Hathi)';
+    let baseHandlingFee = 600;
+    if (totalVolumeCft > 400) {
+      recommendedVehicle = '17ft Eicher Heavy Truck';
+      baseHandlingFee = 1800;
+    } else if (totalVolumeCft > 220) {
+      recommendedVehicle = '14ft Canter Truck';
+      baseHandlingFee = 1400;
+    } else if (totalVolumeCft > 100) {
+      recommendedVehicle = '8ft Bolero Pickup Maxi';
+      baseHandlingFee = 900;
+    }
+
+    const locations = (window.kwbLocations && window.kwbLocations.allLocations) || [];
+    const fromLoc = locations.find(l => l.id === fromId);
+    const selectedOpt = fromSelect && fromSelect.selectedOptions ? fromSelect.selectedOptions[0] : null;
+    const fromName = (fromLoc && fromLoc.city_name)
+      || (selectedOpt ? selectedOpt.textContent.replace(/\s*\(.*?\)\s*$/, '').trim() : '')
+      || 'Soro';
+
+    return {
+      from_location: fromName,
+      to_location: toLocation || null,
+      distance_km: null,
+      rate_per_km: 15,
+      transit_cost_pending: true,
+      base_handling_fee: baseHandlingFee,
+      estimate_breakdown: 'Packing + Loading + Unloading',
+      total_estimate: baseHandlingFee,
+      total_items_count: totalItemsCount,
+      total_volume_cft: totalVolumeCft,
+      recommended_vehicle: recommendedVehicle
+    };
+  },
+
+  renderQuoteCard(quoteContainer, d) {
+    this.lastQuote = d;
+    const destLabel = d.to_location ? this.escapeHtml(d.to_location) : 'Enter destination above';
+    quoteContainer.innerHTML = `
+      <div class="packer-quote-grid">
+        <div class="packer-quote-stat">
+          <div class="packer-quote-label">Moving Route</div>
+          <div class="packer-quote-route">
+            📍 ${this.escapeHtml(d.from_location)} ➔ ${destLabel}
+          </div>
+          <div class="packer-quote-sub">
+            ${d.distance_km ? `Approx. hub distance: ~${d.distance_km} km` : 'Custom destination address'}
+          </div>
+        </div>
+        <div class="packer-quote-stat">
+          <div class="packer-quote-label">Transit Cost (₹15/km)</div>
+          <div class="packer-quote-highlight" style="color:#FDE68A;">After Verification</div>
+          <div class="packer-quote-sub">Decided via visit or video call</div>
+        </div>
+        <div class="packer-quote-stat">
+          <div class="packer-quote-label">Recommended Vehicle</div>
+          <div class="packer-quote-highlight" style="color:#34D399;">🚚 ${this.escapeHtml(d.recommended_vehicle)}</div>
+          <div class="packer-quote-sub">${d.total_items_count} items (~${d.total_volume_cft} CFT)</div>
+        </div>
+        <div class="packer-quote-stat">
+          <div class="packer-quote-label">Estimated Quote</div>
+          <div class="packer-quote-total">₹${d.total_estimate}</div>
+          <div class="packer-quote-breakdown">Packing + Loading + Unloading</div>
+        </div>
+      </div>
+      <div class="packer-quote-notice">
+        ℹ️ Transit cost will be finalized after verification by a <strong>Kaam Wale Bhaiya</strong> employee via doorstep visit or video call.
+      </div>
+      <div class="packer-quote-actions">
+        <button type="button" class="btn btn-amber btn-lg" onclick="kwbPackers.openBookingModal()">
+          Confirm Shifting Request ➔
+        </button>
+      </div>
+    `;
+  },
+
   async calculateQuote() {
     const fromSelect = document.getElementById('packer-from-location');
     const toInput = document.getElementById('packer-to-location');
@@ -291,50 +379,17 @@ window.kwbPackers = {
 
     try {
       const res = await window.kwbApi.calculatePackerEstimate(fromId, toLocation, this.selectedItems);
-      if (res.success && res.data) {
-        const d = res.data;
-        this.lastQuote = d;
-        const destLabel = d.to_location ? this.escapeHtml(d.to_location) : 'Enter destination above';
-        quoteContainer.innerHTML = `
-          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(160px, 100%), 1fr)); gap:1rem; margin-bottom:1rem;">
-            <div>
-              <div style="font-size:0.76rem; opacity:0.8;">Moving Route</div>
-              <div style="font-size:0.98rem; font-weight:800; color:#FBBF24; margin-top:0.15rem;">
-                📍 ${this.escapeHtml(d.from_location)} ➔ ${destLabel}
-              </div>
-              <div style="font-size:0.78rem; opacity:0.82; margin-top:0.15rem;">
-                ${d.distance_km ? `Approx. hub distance: ~${d.distance_km} km` : 'Custom destination address'}
-              </div>
-            </div>
-            <div>
-              <div style="font-size:0.76rem; opacity:0.8;">Transit Cost (₹15/km)</div>
-              <div style="font-size:1.05rem; font-weight:800; color:#FDE68A; margin-top:0.15rem;">After Verification</div>
-              <div style="font-size:0.74rem; opacity:0.8; margin-top:0.15rem;">Decided via visit or video call</div>
-            </div>
-            <div>
-              <div style="font-size:0.76rem; opacity:0.8;">Recommended Vehicle</div>
-              <div style="font-size:0.96rem; font-weight:800; color:#34D399; margin-top:0.15rem;">🚚 ${this.escapeHtml(d.recommended_vehicle)}</div>
-              <div style="font-size:0.76rem; opacity:0.78;">${d.total_items_count} items (~${d.total_volume_cft} CFT)</div>
-            </div>
-            <div>
-              <div style="font-size:0.76rem; opacity:0.8;">Estimated Quote</div>
-              <div style="font-size:1.45rem; font-weight:900; color:#FFFFFF; margin-top:0.15rem;">₹${d.total_estimate}</div>
-              <div style="font-size:0.74rem; opacity:0.85; font-weight:700; color:#A7F3D0;">Packing + Loading + Unloading</div>
-            </div>
-          </div>
-          <div style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.18); border-radius:var(--radius-sm); padding:0.65rem 0.85rem; font-size:0.78rem; color:#E2E8F0; margin-bottom:1rem;">
-            ℹ️ Transit cost will be finalized after verification by a <strong>Kaam Wale Bhaiya</strong> employee via doorstep visit or video call.
-          </div>
-          <div style="text-align:right;">
-            <button type="button" class="btn btn-amber btn-lg" onclick="kwbPackers.openBookingModal()">
-              Confirm Shifting Request ➔
-            </button>
-          </div>
-        `;
+      if (res && res.success && res.data) {
+        this.renderQuoteCard(quoteContainer, res.data);
+        return;
       }
+      console.warn('Packer quote API returned non-success, using local calculation:', res && res.message);
     } catch (e) {
-      console.warn('Packer quote error:', e);
+      console.warn('Packer quote error, using local calculation:', e);
     }
+
+    const fallback = this.buildLocalQuoteFallback(fromId, fromSelect, toLocation);
+    this.renderQuoteCard(quoteContainer, fallback);
   },
 
   openBookingModal() {

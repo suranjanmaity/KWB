@@ -400,9 +400,14 @@
     padding: 1rem;
   }
 
-  .packer-selected-table {
-    display: block;
-    overflow-x: auto;
+  .packer-quote-card {
+    padding: 1.1rem;
+  }
+
+  .packer-quote-actions .btn {
+    width: 100%;
+    white-space: normal;
+    text-align: center;
   }
 
   /* Bottom Sheet Modals on Mobile */

@@ -45,7 +45,6 @@ window.kwbLocations = {
     const cabDrop = document.getElementById('cab-drop-location');
     const packerFrom = document.getElementById('packer-from-location');
     const packerTo = document.getElementById('packer-to-location');
-    const packerToSuggestions = document.getElementById('packer-to-suggestions');
     const supportCity = document.getElementById('support-city');
 
     if (cabLocSelect) {
@@ -67,9 +66,6 @@ window.kwbLocations = {
     if (packerTo && packerTo.tagName === 'SELECT') {
       packerTo.innerHTML = optionsHtml;
       packerTo.value = 'loc-bhadrak';
-    }
-    if (packerToSuggestions) {
-      packerToSuggestions.innerHTML = this.allLocations.map(loc => `<option value="${loc.city_name}">`).join('');
     }
     if (supportCity) {
       supportCity.innerHTML = supportOptionsHtml;

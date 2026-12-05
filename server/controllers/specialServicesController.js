@@ -135,7 +135,7 @@ const getPackerItems = async (req, res) => {
 
 const calculatePackerEstimate = async (req, res) => {
   try {
-    const { from_location_id, to_location_id, to_location, items } = req.body;
+    const { from_location_id, to_location_id, to_location, items } = req.body || {};
 
     if (!from_location_id) {
       return res.status(400).json({ success: false, message: 'Please select a From location' });
@@ -150,18 +150,18 @@ const calculatePackerEstimate = async (req, res) => {
     let resolvedToOdia = '';
     let matchedToLoc = null;
 
-    if (to_location_id) {
-      matchedToLoc = await db.queryOne('SELECT * FROM locations WHERE id = ?', [to_location_id]);
-      if (matchedToLoc) {
-        resolvedToName = matchedToLoc.city_name;
-        resolvedToOdia = matchedToLoc.city_name_odia || '';
-      }
-    } else if (resolvedToName) {
+    if (resolvedToName) {
       matchedToLoc = await db.queryOne(
         'SELECT * FROM locations WHERE LOWER(city_name) = LOWER(?)',
         [resolvedToName]
       );
       if (matchedToLoc) {
+        resolvedToOdia = matchedToLoc.city_name_odia || '';
+      }
+    } else if (to_location_id) {
+      matchedToLoc = await db.queryOne('SELECT * FROM locations WHERE id = ?', [to_location_id]);
+      if (matchedToLoc) {
+        resolvedToName = matchedToLoc.city_name;
         resolvedToOdia = matchedToLoc.city_name_odia || '';
       }
     }
