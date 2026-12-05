@@ -72,12 +72,17 @@ const support = {
     } catch (e) {
       window.kwbComponents.showToast('Error checking pincode', 'error');
     }
+  },
+
+  async logout() {
+    await window.kwbApi.logout();
+    window.location.href = '/login?next=/support';
   }
 };
 
 window.kwbSupport = support;
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   const pinInput = document.getElementById('pincode-check-input');
   if (pinInput) {
     pinInput.addEventListener('keydown', (e) => {
@@ -87,4 +92,22 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
+
+  try {
+    const me = await window.kwbApi.getMe();
+    if (me.success && me.authenticated && me.user) {
+      const badge = document.getElementById('support-user-badge');
+      const logoutBtn = document.getElementById('support-logout-btn');
+      if (badge) {
+        badge.textContent = `👤 ${me.user.full_name} (${me.user.phone})`;
+        badge.classList.remove('hidden');
+      }
+      if (logoutBtn) logoutBtn.classList.remove('hidden');
+
+      const nameEl = document.getElementById('support-name');
+      const phoneEl = document.getElementById('support-phone');
+      if (nameEl && !nameEl.value) nameEl.value = me.user.full_name || '';
+      if (phoneEl && !phoneEl.value) phoneEl.value = me.user.phone || '';
+    }
+  } catch (e) {}
 });

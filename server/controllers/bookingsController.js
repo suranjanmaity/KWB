@@ -1,5 +1,6 @@
 // Bookings Controller (PostgreSQL)
 const db = require('../db/database');
+const { normalizePhone } = require('../utils/authCrypto');
 
 const generateOtp = () => Math.floor(1000 + Math.random() * 9000).toString();
 
@@ -176,6 +177,17 @@ const getBookingById = async (req, res) => {
       return res.status(404).json({ success: false, message: `Booking '${id}' not found` });
     }
 
+    if (req.user && req.user.role === 'customer') {
+      const bookingPhone = normalizePhone(booking.customer_phone);
+      const userPhone = normalizePhone(req.user.phone);
+      if (!userPhone || bookingPhone !== userPhone) {
+        return res.status(403).json({
+          success: false,
+          message: 'Access denied. You can only track bookings linked to your signed-in mobile number.'
+        });
+      }
+    }
+
     res.json({ success: true, data: booking });
   } catch (error) {
     console.error('Error retrieving booking:', error);
@@ -183,14 +195,53 @@ const getBookingById = async (req, res) => {
   }
 };
 
+const getMyBookings = async (req, res) => {
+  try {
+    const userPhone = normalizePhone(req.user && req.user.phone);
+    if (!userPhone) {
+      return res.status(400).json({ success: false, message: 'Signed-in phone number not found' });
+    }
+
+    const bookings = await db.queryAll(`
+      SELECT b.*, l.city_name, l.city_name_odia, t.name as technician_name, t.phone as technician_phone
+      FROM bookings b
+      LEFT JOIN locations l ON b.city_id = l.id
+      LEFT JOIN technicians t ON b.assigned_technician_id = t.id
+      WHERE b.customer_phone = ?
+      ORDER BY b.created_at DESC
+    `, [userPhone]);
+
+    const formatted = bookings.map(b => ({
+      ...b,
+      items: JSON.parse(b.items || '[]')
+    }));
+
+    res.json({ success: true, count: formatted.length, data: formatted });
+  } catch (error) {
+    console.error('Error retrieving customer bookings:', error);
+    res.status(500).json({ success: false, message: 'Server error loading your bookings' });
+  }
+};
+
 const getBookingsByPhone = async (req, res) => {
   try {
-    const { phone } = req.query;
-    if (!phone) {
+    const requestedPhone = req.query.phone;
+    const isCustomer = req.user && req.user.role === 'customer';
+    const cleanPhone = isCustomer
+      ? normalizePhone(req.user.phone)
+      : normalizePhone(requestedPhone);
+
+    if (!cleanPhone) {
       return res.status(400).json({ success: false, message: 'Phone number is required' });
     }
 
-    const cleanPhone = phone.replace(/[^0-9]/g, '');
+    if (isCustomer && requestedPhone && normalizePhone(requestedPhone) !== cleanPhone) {
+      return res.status(403).json({
+        success: false,
+        message: 'You can only search bookings for your own signed-in mobile number.'
+      });
+    }
+
     const bookings = await db.queryAll(`
       SELECT b.*, l.city_name, l.city_name_odia, t.name as technician_name, t.phone as technician_phone
       FROM bookings b
@@ -357,6 +408,7 @@ async function getBookingWithDetails(id) {
 module.exports = {
   createBooking,
   getBookingById,
+  getMyBookings,
   getBookingsByPhone,
   getBookings,
   updateBookingStatus

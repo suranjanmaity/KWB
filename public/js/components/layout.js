@@ -43,23 +43,34 @@ window.kwbLayout = {
           </div>
 
           <nav class="side-drawer-menu">
-            <a href="javascript:void(0)" class="side-menu-item" onclick="kwbModals.openUserLoginModal()">
+            <a href="javascript:void(0)" class="side-menu-item" id="drawer-user-auth-item" onclick="kwbModals.openUserLoginModal()">
               <div class="side-menu-left">
                 <div class="side-menu-icon blue">👤</div>
                 <div>
-                  <div class="side-menu-label" data-i18n="drawer.userLogin">User Login</div>
-                  <div class="side-menu-sub" data-i18n="drawer.userLoginSub">Save address & bookings</div>
+                  <div class="side-menu-label" id="drawer-user-auth-label" data-i18n="drawer.userLogin">User Login</div>
+                  <div class="side-menu-sub" id="drawer-user-auth-sub" data-i18n="drawer.userLoginSub">Save address & bookings</div>
                 </div>
               </div>
               <span style="color:#94A3B8; font-weight:700;">›</span>
             </a>
 
-            <a href="/admin" class="side-menu-item">
+            <a href="/admin" class="side-menu-item" id="drawer-employee-item">
               <div class="side-menu-left">
                 <div class="side-menu-icon amber">👷</div>
                 <div>
-                  <div class="side-menu-label" data-i18n="drawer.employeeLogin">Employee Login</div>
+                  <div class="side-menu-label" id="drawer-employee-label" data-i18n="drawer.employeeLogin">Employee Login</div>
                   <div class="side-menu-sub" data-i18n="drawer.employeeLoginSub">Technician & admin portal</div>
+                </div>
+              </div>
+              <span style="color:#94A3B8; font-weight:700;">›</span>
+            </a>
+
+            <a href="javascript:void(0)" class="side-menu-item hidden" id="drawer-logout-item" onclick="kwbModals.logoutUser()">
+              <div class="side-menu-left">
+                <div class="side-menu-icon rose">🚪</div>
+                <div>
+                  <div class="side-menu-label">Sign Out</div>
+                  <div class="side-menu-sub">Log out of current session</div>
                 </div>
               </div>
               <span style="color:#94A3B8; font-weight:700;">›</span>
@@ -432,6 +443,33 @@ window.kwbLayout = {
     if (overlay && panel) {
       overlay.classList.remove('active');
       panel.classList.remove('active');
+    }
+  },
+
+  updateAuthUI(user) {
+    const greeting = document.getElementById('drawer-user-greeting');
+    const authLabel = document.getElementById('drawer-user-auth-label');
+    const authSub = document.getElementById('drawer-user-auth-sub');
+    const authItem = document.getElementById('drawer-user-auth-item');
+    const empLabel = document.getElementById('drawer-employee-label');
+    const logoutItem = document.getElementById('drawer-logout-item');
+
+    if (user) {
+      if (greeting) greeting.textContent = `Namaste, ${user.full_name}!`;
+      if (authLabel) authLabel.textContent = `${user.full_name} (${user.role.toUpperCase()})`;
+      if (authSub) authSub.textContent = `📞 ${user.phone}`;
+      if (authItem) authItem.setAttribute('onclick', "window.location.href='/track'");
+      if (empLabel && ['employee', 'admin'].includes(user.role)) {
+        empLabel.textContent = 'Operations Dashboard';
+      }
+      if (logoutItem) logoutItem.classList.remove('hidden');
+    } else {
+      if (greeting) greeting.textContent = 'Ghar ka kaam, bhaiya ke naam';
+      if (authLabel) authLabel.textContent = 'User Login';
+      if (authSub) authSub.textContent = 'Save address & bookings';
+      if (authItem) authItem.setAttribute('onclick', 'kwbModals.openUserLoginModal()');
+      if (empLabel) empLabel.textContent = 'Employee Login';
+      if (logoutItem) logoutItem.classList.add('hidden');
     }
   }
 };

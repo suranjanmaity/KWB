@@ -2,6 +2,67 @@
 const API_BASE = '/api';
 
 const api = {
+  // 0. Authentication & Employee Management
+  async getMe() {
+    const res = await fetch(`${API_BASE}/auth/me`);
+    return res.json();
+  },
+
+  async register(data) {
+    const res = await fetch(`${API_BASE}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    return res.json();
+  },
+
+  async login(data) {
+    const res = await fetch(`${API_BASE}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    return res.json();
+  },
+
+  async logout() {
+    const res = await fetch(`${API_BASE}/auth/logout`, { method: 'POST' });
+    return res.json();
+  },
+
+  async changePassword(data) {
+    const res = await fetch(`${API_BASE}/auth/change-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    return res.json();
+  },
+
+  async getEmployees() {
+    const res = await fetch(`${API_BASE}/auth/employees`);
+    return res.json();
+  },
+
+  async createEmployee(data) {
+    const res = await fetch(`${API_BASE}/auth/employees`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    return res.json();
+  },
+
+  async updateEmployee(id, data) {
+    const res = await fetch(`${API_BASE}/auth/employees/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    return res.json();
+  },
+
   // 1. Locations
   async getLocations() {
     const res = await fetch(`${API_BASE}/locations`);
@@ -65,6 +126,11 @@ const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(bookingData)
     });
+    return res.json();
+  },
+
+  async getMyBookings() {
+    const res = await fetch(`${API_BASE}/bookings/mine`);
     return res.json();
   },
 

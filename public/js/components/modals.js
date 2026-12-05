@@ -2,46 +2,126 @@
 window.kwbModals = {
   openUserLoginModal() {
     if (window.kwbLayout) window.kwbLayout.closeSideDrawer();
-    const savedName = localStorage.getItem('kwb_user_name') || '';
     const savedPhone = localStorage.getItem('kwb_user_phone') || '';
     const content = `
       <div class="modal-header">
-        <h3 class="modal-title">👤 User Login / Profile</h3>
+        <h3 class="modal-title">👤 Customer Sign In / Register</h3>
         <button class="modal-close-btn" onclick="kwbUi.closeModal()">✕</button>
       </div>
       <div class="modal-body">
-        <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:1rem;">
-          Sign in with your mobile number to auto-fill bookings and track your orders across Odisha.
-        </p>
-        <div class="form-group">
-          <label class="form-label">Your Full Name *</label>
-          <input type="text" id="login-user-name" class="form-input" value="${savedName}" placeholder="e.g. Subrat Mohanty">
+        <div style="display:flex; gap:0.5rem; margin-bottom:1rem;">
+          <button type="button" class="btn btn-primary btn-sm" id="modal-tab-signin" onclick="kwbModals.switchAuthMode('signin')" style="flex:1;">Sign In</button>
+          <button type="button" class="btn btn-outline btn-sm" id="modal-tab-register" onclick="kwbModals.switchAuthMode('register')" style="flex:1;">Create Account</button>
         </div>
-        <div class="form-group">
-          <label class="form-label">10-Digit Mobile Number *</label>
-          <input type="tel" id="login-user-phone" class="form-input" value="${savedPhone}" placeholder="e.g. 9861012345" inputmode="numeric">
-        </div>
-        <button class="btn btn-primary btn-lg" style="width:100%;" onclick="kwbModals.saveUserLogin()">
-          Save & Continue ➔
-        </button>
+
+        <form id="modal-signin-form" onsubmit="kwbModals.submitUserSignIn(event)">
+          <div class="form-group">
+            <label class="form-label">10-Digit Mobile Number or Email *</label>
+            <input type="text" id="login-user-identifier" class="form-input" value="${savedPhone}" placeholder="e.g. 9861012345" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password *</label>
+            <input type="password" id="login-user-password" class="form-input" placeholder="Enter your password" required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">
+            Sign In ➔
+          </button>
+        </form>
+
+        <form id="modal-register-form" class="hidden" onsubmit="kwbModals.submitUserRegister(event)">
+          <div class="form-group">
+            <label class="form-label">Your Full Name *</label>
+            <input type="text" id="reg-user-name" class="form-input" placeholder="e.g. Subrat Mohanty" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">10-Digit Mobile Number *</label>
+            <input type="tel" id="reg-user-phone" class="form-input" value="${savedPhone}" placeholder="e.g. 9861012345" inputmode="numeric" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email (Optional)</label>
+            <input type="email" id="reg-user-email" class="form-input" placeholder="name@example.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password * (min 8 chars, letters + numbers)</label>
+            <input type="password" id="reg-user-password" class="form-input" placeholder="Create strong password" minlength="8" required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">
+            Create Account &amp; Sign In ➔
+          </button>
+        </form>
       </div>
     `;
     window.kwbUi.openModal(content);
   },
 
-  saveUserLogin() {
-    const name = (document.getElementById('login-user-name') || {}).value.trim();
-    const phone = (document.getElementById('login-user-phone') || {}).value.trim();
-    if (!name || phone.length < 10) {
-      window.kwbComponents.showToast('Please enter your name and valid 10-digit phone number', 'error');
-      return;
+  switchAuthMode(mode) {
+    const isReg = mode === 'register';
+    const tabIn = document.getElementById('modal-tab-signin');
+    const tabReg = document.getElementById('modal-tab-register');
+    const fIn = document.getElementById('modal-signin-form');
+    const fReg = document.getElementById('modal-register-form');
+    if (tabIn) tabIn.className = `btn ${!isReg ? 'btn-primary' : 'btn-outline'} btn-sm`;
+    if (tabReg) tabReg.className = `btn ${isReg ? 'btn-primary' : 'btn-outline'} btn-sm`;
+    if (fIn) fIn.classList.toggle('hidden', isReg);
+    if (fReg) fReg.classList.toggle('hidden', !isReg);
+  },
+
+  applyAuthenticatedUser(user) {
+    window.kwbState.currentUser = user || null;
+    if (user) {
+      localStorage.setItem('kwb_user_name', user.full_name || '');
+      localStorage.setItem('kwb_user_phone', user.phone || '');
     }
-    localStorage.setItem('kwb_user_name', name);
-    localStorage.setItem('kwb_user_phone', phone);
-    const label = document.getElementById('drawer-user-greeting');
-    if (label) label.textContent = `Namaste, ${name}!`;
-    window.kwbUi.closeModal();
-    window.kwbComponents.showToast(`Welcome, ${name}!`, 'success');
+    if (window.kwbLayout && window.kwbLayout.updateAuthUI) {
+      window.kwbLayout.updateAuthUI(user);
+    }
+  },
+
+  async submitUserSignIn(e) {
+    e.preventDefault();
+    const identifier = (document.getElementById('login-user-identifier') || {}).value.trim();
+    const password = (document.getElementById('login-user-password') || {}).value;
+    try {
+      const res = await window.kwbApi.login({ identifier, password, portal: 'customer' });
+      if (res.success && res.user) {
+        this.applyAuthenticatedUser(res.user);
+        window.kwbUi.closeModal();
+        window.kwbComponents.showToast(res.message || `Welcome, ${res.user.full_name}!`, 'success');
+      } else {
+        window.kwbComponents.showToast(res.message || 'Invalid credentials', 'error');
+      }
+    } catch (err) {
+      window.kwbComponents.showToast('Network error signing in', 'error');
+    }
+  },
+
+  async submitUserRegister(e) {
+    e.preventDefault();
+    const full_name = (document.getElementById('reg-user-name') || {}).value.trim();
+    const phone = (document.getElementById('reg-user-phone') || {}).value.trim();
+    const email = (document.getElementById('reg-user-email') || {}).value.trim();
+    const password = (document.getElementById('reg-user-password') || {}).value;
+    try {
+      const res = await window.kwbApi.register({ full_name, phone, email, password });
+      if (res.success && res.user) {
+        this.applyAuthenticatedUser(res.user);
+        window.kwbUi.closeModal();
+        window.kwbComponents.showToast(res.message || `Welcome, ${res.user.full_name}!`, 'success');
+      } else {
+        window.kwbComponents.showToast(res.message || 'Registration failed', 'error');
+      }
+    } catch (err) {
+      window.kwbComponents.showToast('Network error creating account', 'error');
+    }
+  },
+
+  async logoutUser() {
+    try {
+      await window.kwbApi.logout();
+    } catch (e) {}
+    this.applyAuthenticatedUser(null);
+    if (window.kwbLayout) window.kwbLayout.closeSideDrawer();
+    window.kwbComponents.showToast('Signed out', 'success');
   },
 
   openLanguageModal() {

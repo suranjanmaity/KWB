@@ -2,11 +2,122 @@
 const admin = {
   currentFilterCity: '',
   currentFilterStatus: '',
+  currentUser: null,
 
   async init() {
+    try {
+      const me = await window.kwbApi.getMe();
+      if (!me.success || !me.authenticated || !me.user || !['employee', 'admin'].includes(me.user.role)) {
+        window.location.href = '/login?role=employee&next=/admin';
+        return;
+      }
+      this.currentUser = me.user;
+      const badge = document.getElementById('admin-user-badge');
+      if (badge) {
+        badge.textContent = `👷 ${me.user.full_name} (${me.user.role.toUpperCase()})`;
+        badge.classList.remove('hidden');
+      }
+    } catch (e) {
+      window.location.href = '/login?role=employee&next=/admin';
+      return;
+    }
+
     await this.loadMetrics();
     await this.loadBookings();
     await this.loadQueries();
+    if (this.currentUser && this.currentUser.role === 'admin') {
+      await this.loadEmployees();
+    }
+  },
+
+  async logout() {
+    await window.kwbApi.logout();
+    window.location.href = '/login?role=employee&next=/admin';
+  },
+
+  async loadEmployees() {
+    const section = document.getElementById('admin-team-section');
+    const list = document.getElementById('admin-employees-list');
+    if (!section || !list) return;
+    section.classList.remove('hidden');
+
+    try {
+      const res = await window.kwbApi.getEmployees();
+      if (res.success && Array.isArray(res.data)) {
+        list.innerHTML = res.data.map(emp => `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; padding:0.85rem; background:var(--bg-main); border:1px solid var(--border-subtle); border-radius:var(--radius-md);">
+            <div>
+              <strong>${emp.full_name}</strong>
+              <span class="badge ${emp.role === 'admin' ? 'badge-amber' : 'badge-blue'}" style="margin-left:0.35rem;">${emp.role.toUpperCase()}</span>
+              <span class="badge ${emp.is_active ? 'badge-green' : 'badge-red'}" style="margin-left:0.25rem;">${emp.is_active ? 'Active' : 'Inactive'}</span>
+              <div style="font-size:0.78rem; color:var(--text-muted); margin-top:0.2rem;">
+                📞 ${emp.phone}${emp.email ? ` • ✉️ ${emp.email}` : ''}
+              </div>
+            </div>
+            ${this.currentUser && this.currentUser.id !== emp.id ? `
+              <button type="button" class="btn btn-outline btn-sm" onclick="kwbAdmin.toggleEmployeeActive('${emp.id}', ${!emp.is_active})">
+                ${emp.is_active ? 'Deactivate' : 'Activate'}
+              </button>
+            ` : '<span style="font-size:0.75rem; color:var(--text-muted);">Current Session</span>'}
+          </div>
+        `).join('');
+      }
+    } catch (e) {
+      console.error('Error loading employees:', e);
+    }
+  },
+
+  async createEmployee(e) {
+    e.preventDefault();
+    const full_name = document.getElementById('emp-new-name').value.trim();
+    const phone = document.getElementById('emp-new-phone').value.trim();
+    const email = document.getElementById('emp-new-email').value.trim();
+    const password = document.getElementById('emp-new-password').value;
+    const role = document.getElementById('emp-new-role').value;
+
+    try {
+      const res = await window.kwbApi.createEmployee({ full_name, phone, email, password, role });
+      if (res.success) {
+        window.kwbComponents.showToast(res.message || 'Staff added', 'success');
+        document.getElementById('admin-create-employee-form').reset();
+        await this.loadEmployees();
+      } else {
+        window.kwbComponents.showToast(res.message || 'Failed adding staff', 'error');
+      }
+    } catch (err) {
+      window.kwbComponents.showToast('Network error creating staff', 'error');
+    }
+  },
+
+  async toggleEmployeeActive(empId, nextActive) {
+    try {
+      const res = await window.kwbApi.updateEmployee(empId, { is_active: nextActive });
+      if (res.success) {
+        window.kwbComponents.showToast(res.message || 'Updated staff account', 'success');
+        await this.loadEmployees();
+      } else {
+        window.kwbComponents.showToast(res.message || 'Failed updating staff', 'error');
+      }
+    } catch (err) {
+      window.kwbComponents.showToast('Error updating staff account', 'error');
+    }
+  },
+
+  async changePassword(e) {
+    e.preventDefault();
+    const current_password = document.getElementById('staff-current-password').value;
+    const new_password = document.getElementById('staff-new-password').value;
+    try {
+      const res = await window.kwbApi.changePassword({ current_password, new_password });
+      if (res.success) {
+        window.kwbComponents.showToast(res.message || 'Password updated!', 'success');
+        document.getElementById('admin-change-password-form').reset();
+      } else {
+        window.kwbComponents.showToast(res.message || 'Password change failed', 'error');
+      }
+    } catch (err) {
+      window.kwbComponents.showToast('Network error changing password', 'error');
+    }
   },
 
   async loadMetrics() {

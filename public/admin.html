@@ -23,8 +23,10 @@
       <span>Kaam Wale Bhaiya • <strong>Odisha Operations & Dispatch</strong></span>
     </div>
     <div class="flex items-center gap-2 flex-wrap">
+      <span id="admin-user-badge" class="badge badge-amber hidden"></span>
       <a href="/" target="_blank" class="btn btn-outline btn-sm" style="color:#FFFFFF; border-color:rgba(255,255,255,0.3); background:transparent;">View Customer Website ↗</a>
       <button class="btn btn-primary btn-sm" onclick="kwbAdmin.init()">🔄 Refresh Data</button>
+      <button type="button" class="btn btn-outline btn-sm" style="color:#FFFFFF; border-color:rgba(255,255,255,0.35); background:transparent;" onclick="kwbAdmin.logout()">Sign Out</button>
     </div>
   </header>
 
@@ -140,6 +142,45 @@
       
       <div id="admin-queries-list" style="display:flex; flex-direction:column; gap:0.75rem;">
         <!-- Injected by admin.js -->
+      </div>
+    </div>
+
+    <!-- Staff & Employee Account Management (Admin Only) -->
+    <div id="admin-team-section" class="hidden" style="margin-top: 1rem;">
+      <div class="card" style="padding: 1.5rem;">
+        <h3 style="font-size: 1.25rem; margin-bottom: 0.35rem;">👷 Staff &amp; Employee Accounts</h3>
+        <p style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 1rem;">
+          Create or deactivate Employee / Admin logins for the Odisha Operations Console.
+        </p>
+
+        <form id="admin-create-employee-form" onsubmit="kwbAdmin.createEmployee(event)" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap:0.75rem; margin-bottom:1.25rem;">
+          <input type="text" id="emp-new-name" class="form-input" placeholder="Full Name *" required>
+          <input type="tel" id="emp-new-phone" class="form-input" placeholder="10-Digit Phone *" inputmode="numeric" required>
+          <input type="email" id="emp-new-email" class="form-input" placeholder="Staff Email (Optional)">
+          <input type="password" id="emp-new-password" class="form-input" placeholder="Password (8+ chars, letters+num) *" minlength="8" required>
+          <select id="emp-new-role" class="form-select">
+            <option value="employee">Employee (Dispatcher)</option>
+            <option value="admin">Admin (Full Access)</option>
+          </select>
+          <button type="submit" class="btn btn-primary">➕ Add Staff</button>
+        </form>
+
+        <div id="admin-employees-list" style="display:flex; flex-direction:column; gap:0.65rem;"></div>
+      </div>
+    </div>
+
+    <!-- Account Security: Change Password -->
+    <div style="margin-top: 1rem;">
+      <div class="card" style="padding: 1.5rem;">
+        <h3 style="font-size: 1.15rem; margin-bottom: 0.35rem;">🔐 Change Your Staff Password</h3>
+        <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 1rem;">
+          Updating your password re-hashes with memory-hard scrypt + pepper and signs out all other active devices.
+        </p>
+        <form id="admin-change-password-form" onsubmit="kwbAdmin.changePassword(event)" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap:0.75rem;">
+          <input type="password" id="staff-current-password" class="form-input" placeholder="Current Password *" required>
+          <input type="password" id="staff-new-password" class="form-input" placeholder="New Password (8+ chars, letters+num) *" minlength="8" required>
+          <button type="submit" class="btn btn-outline">Update Password</button>
+        </form>
       </div>
     </div>
   </main>

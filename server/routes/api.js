@@ -2,7 +2,14 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../db/database');
+const { attachAuth, requireAuthApi } = require('../middleware/auth');
+const { createRateLimiter } = require('../middleware/rateLimit');
 
+const loginLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, maxAttempts: 10, keyPrefix: 'login' });
+const registerLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, maxAttempts: 8, keyPrefix: 'register' });
+const passwordLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, maxAttempts: 6, keyPrefix: 'password' });
+
+const authController = require('../controllers/authController');
 const locationsController = require('../controllers/locationsController');
 const servicesController = require('../controllers/servicesController');
 const couponsController = require('../controllers/couponsController');
@@ -12,6 +19,16 @@ const queriesController = require('../controllers/queriesController');
 const reviewsController = require('../controllers/reviewsController');
 const adminController = require('../controllers/adminController');
 const specialServicesController = require('../controllers/specialServicesController');
+
+// 0. Authentication & Account Management
+router.get('/auth/me', attachAuth, authController.getMe);
+router.post('/auth/register', registerLimiter, authController.register);
+router.post('/auth/login', loginLimiter, authController.login);
+router.post('/auth/logout', authController.logout);
+router.post('/auth/change-password', passwordLimiter, requireAuthApi(['customer', 'employee', 'admin']), authController.changePassword);
+router.get('/auth/employees', requireAuthApi(['employee', 'admin']), authController.listEmployees);
+router.post('/auth/employees', requireAuthApi(['admin']), authController.createEmployee);
+router.patch('/auth/employees/:id', requireAuthApi(['admin']), authController.updateEmployee);
 
 // 1. Locations & Serviceability
 router.get('/locations', locationsController.getLocations);
@@ -45,22 +62,23 @@ router.get('/technicians/:id', techniciansController.getTechnicianById);
 
 // 8. Bookings & Scheduling
 router.post('/bookings', bookingsController.createBooking);
-router.get('/bookings/search', bookingsController.getBookingsByPhone);
-router.get('/bookings/:id', bookingsController.getBookingById);
-router.get('/bookings', bookingsController.getBookings);
-router.patch('/bookings/:id/status', bookingsController.updateBookingStatus);
+router.get('/bookings/mine', requireAuthApi(['customer', 'employee', 'admin']), bookingsController.getMyBookings);
+router.get('/bookings/search', requireAuthApi(['customer', 'employee', 'admin']), bookingsController.getBookingsByPhone);
+router.get('/bookings/:id', requireAuthApi(['customer', 'employee', 'admin']), bookingsController.getBookingById);
+router.get('/bookings', requireAuthApi(['employee', 'admin']), bookingsController.getBookings);
+router.patch('/bookings/:id/status', requireAuthApi(['employee', 'admin']), bookingsController.updateBookingStatus);
 
 // 9. Queries & Support / Callbacks
 router.post('/queries', queriesController.createQuery);
-router.get('/queries', queriesController.getQueries);
-router.patch('/queries/:id/status', queriesController.updateQueryStatus);
+router.get('/queries', requireAuthApi(['employee', 'admin']), queriesController.getQueries);
+router.patch('/queries/:id/status', requireAuthApi(['employee', 'admin']), queriesController.updateQueryStatus);
 
 // 10. Customer Reviews & Ratings
 router.get('/reviews', reviewsController.getReviews);
 router.post('/reviews', reviewsController.createReview);
 
 // 11. Admin & Operations
-router.get('/admin/metrics', adminController.getMetrics);
+router.get('/admin/metrics', requireAuthApi(['employee', 'admin']), adminController.getMetrics);
 
 // Health check endpoint (verifies active PostgreSQL connection)
 router.get('/health', async (req, res) => {

@@ -29,8 +29,10 @@
         </div>
       </a>
       <div class="flex items-center gap-2 flex-wrap">
+        <span id="track-user-badge" class="badge badge-blue hidden"></span>
         <a href="/" class="btn btn-outline btn-sm">← Home</a>
         <a href="tel:18001234567" class="btn btn-primary btn-sm">📞 Helpline</a>
+        <button type="button" id="track-logout-btn" class="btn btn-outline btn-sm hidden" onclick="kwbTracking.logout()">Sign Out</button>
       </div>
     </div>
   </header>
@@ -44,16 +46,22 @@
       </div>
 
       <!-- Search Box -->
-      <div class="card" style="padding: 1.25rem; margin-bottom: 2rem; box-shadow: var(--shadow-md);">
+      <div class="card" style="padding: 1.25rem; margin-bottom: 1.5rem; box-shadow: var(--shadow-md);">
         <div class="flex gap-2 tracking-search-row">
           <input type="text" id="tracking-search-input" class="form-input" style="font-size: 1rem; padding: 0.85rem 1rem;" placeholder="Enter Booking ID (e.g. KWB-BBS-2026-9041) or Mobile Number">
           <button class="btn btn-primary" onclick="kwbTracking.handleSearch()" style="font-weight: 800; padding: 0.85rem 1.5rem;" data-i18n="track.btn">
             Track ➔
           </button>
         </div>
-        <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem;">
-          💡 Try sample IDs: <a href="javascript:void(0)" onclick="document.getElementById('tracking-search-input').value='KWB-BBS-2026-9041'; kwbTracking.handleSearch();" style="color:var(--accent-blue); font-weight:700;">KWB-BBS-2026-9041</a> (Bhubaneswar) or <a href="javascript:void(0)" onclick="document.getElementById('tracking-search-input').value='KWB-BLS-2026-7814'; kwbTracking.handleSearch();" style="color:var(--accent-blue); font-weight:700;">KWB-BLS-2026-7814</a> (Balasore)
+        <div id="tracking-search-hint" style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem;">
+          🔐 Showing bookings linked to your signed-in mobile number.
         </div>
+      </div>
+
+      <!-- My Recent Bookings -->
+      <div id="my-bookings-card" class="card hidden" style="padding: 1.25rem; margin-bottom: 2rem;">
+        <div style="font-weight: 800; color: var(--navy-primary); margin-bottom: 0.75rem;">📋 Your Recent Bookings</div>
+        <div id="my-bookings-list" class="flex flex-col gap-2"></div>
       </div>
 
       <!-- Loading State -->

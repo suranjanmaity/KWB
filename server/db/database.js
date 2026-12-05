@@ -3,6 +3,7 @@ const path = require('path');
 const fs = require('fs');
 const { Pool } = require('pg');
 const seedData = require('../seeds/seedData');
+const { hashPassword, normalizePhone } = require('../utils/authCrypto');
 
 let pool = null;
 let initPromise = null;
@@ -277,6 +278,31 @@ async function seedDatabase() {
         qry.query_type, qry.message, qry.status
       ]);
     }
+  }
+
+  // 11. Default Admin & Employee Accounts (seed if missing)
+  const adminRow = await queryOne("SELECT COUNT(*) as count FROM public.users WHERE role = 'admin'");
+  if (Number(adminRow.count) === 0) {
+    const adminPhone = normalizePhone(process.env.ADMIN_PHONE || '9861000001');
+    const adminEmail = (process.env.ADMIN_EMAIL || 'admin@kaamwalebhaiya.in').trim().toLowerCase();
+    const adminPass = process.env.ADMIN_PASSWORD || 'KwbAdmin@2026';
+    await execute(`
+      INSERT INTO public.users (id, full_name, phone, email, role, password_hash, is_active)
+      VALUES (?, ?, ?, ?, 'admin', ?, true)
+      ON CONFLICT(phone) DO NOTHING
+    `, ['emp-admin-1', 'KWB Operations Admin', adminPhone, adminEmail, hashPassword(adminPass)]);
+  }
+
+  const empRow = await queryOne("SELECT COUNT(*) as count FROM public.users WHERE role = 'employee'");
+  if (Number(empRow.count) === 0) {
+    const empPhone = normalizePhone(process.env.EMPLOYEE_PHONE || '9861000002');
+    const empEmail = (process.env.EMPLOYEE_EMAIL || 'dispatcher@kaamwalebhaiya.in').trim().toLowerCase();
+    const empPass = process.env.EMPLOYEE_PASSWORD || 'KwbStaff@2026';
+    await execute(`
+      INSERT INTO public.users (id, full_name, phone, email, role, password_hash, is_active)
+      VALUES (?, ?, ?, ?, 'employee', ?, true)
+      ON CONFLICT(phone) DO NOTHING
+    `, ['emp-staff-1', 'Soro Dispatch Supervisor', empPhone, empEmail, hashPassword(empPass)]);
   }
 }
 

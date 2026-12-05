@@ -50,7 +50,7 @@ jobs:
 
       - name: Verify JS syntax (client & server)
         run: |
-          for f in public/js/*.js public/js/components/*.js public/js/features/*.js server/*.js server/controllers/*.js server/routes/*.js server/db/*.js server/seeds/*.js; do
+          for f in public/js/*.js public/js/components/*.js public/js/features/*.js server/*.js server/controllers/*.js server/middleware/*.js server/utils/*.js server/routes/*.js server/db/*.js server/seeds/*.js; do
             node --check "$f"
           done
 

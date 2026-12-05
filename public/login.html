@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Login & Account | Kaam Wale Bhaiya</title>
+  <link rel="icon" type="image/png" href="/assets/images/hero.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Odia:wght@400;600;700;800&family=Outfit:wght@400;500;600;700;800;900&family=Pacifico&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/booking.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body style="background: #F6F8FC; min-height: 100vh;">
+
+  <header class="site-header">
+    <div class="container header-main">
+      <a href="/" class="brand-logo-container">
+        <div class="brand-avatar-badge">
+          <img src="/assets/images/hero.png" alt="Kaam Wale Bhaiya">
+        </div>
+        <div class="brand-text-group">
+          <div class="brand-name">Kaam Wale <span>Bhaiya</span></div>
+          <div class="brand-tagline">Secure Customer &amp; Staff Portal</div>
+        </div>
+      </a>
+      <div class="flex items-center gap-2 flex-wrap">
+        <a href="/" class="btn btn-outline btn-sm">← Back to Home</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="section" style="padding-top: 2rem; padding-bottom: 3rem;">
+    <div class="container" style="max-width: 480px;">
+      <div id="login-notice-banner" class="hidden" style="margin-bottom: 1rem; padding: 0.85rem 1rem; border-radius: var(--radius-md); font-size: 0.88rem; font-weight: 600;"></div>
+
+      <div id="already-signed-in-card" class="card hidden" style="padding: 1.5rem; margin-bottom: 1.25rem; border: 1.5px solid #A7F3D0; background: #ECFDF5;">
+        <div style="font-weight: 800; color: #065F46; font-size: 1rem;" id="signed-in-summary">Signed in</div>
+        <div style="font-size: 0.84rem; color: #047857; margin-top: 0.25rem;" id="signed-in-sub"></div>
+        <div class="flex gap-2 flex-wrap" style="margin-top: 1rem;">
+          <a href="/track" class="btn btn-primary btn-sm">📦 Track Orders</a>
+          <a href="/support" class="btn btn-outline btn-sm">🛠️ Support</a>
+          <a href="/admin" id="signed-in-admin-link" class="btn btn-amber btn-sm hidden">⚙️ Admin Console</a>
+          <button type="button" class="btn btn-outline btn-sm" onclick="kwbLogin.logout()">Sign Out</button>
+        </div>
+      </div>
+
+      <div class="card" style="padding: 1.75rem; box-shadow: var(--shadow-lg);">
+        <div style="text-align: center; margin-bottom: 1.25rem;">
+          <span class="section-tag">Account Access</span>
+          <h1 style="font-size: 1.55rem; margin-top: 0.25rem;">Sign In to Continue</h1>
+          <p style="font-size: 0.86rem; color: var(--text-secondary); margin-top: 0.25rem;">
+            Track bookings, contact support, or manage Odisha operations.
+          </p>
+        </div>
+
+        <!-- Portal Switcher: Customer vs Employee/Admin -->
+        <div class="payment-toggle-group" style="margin-bottom: 1.25rem;">
+          <button type="button" class="payment-toggle-btn active" id="portal-tab-customer" onclick="kwbLogin.switchPortal('customer')">
+            👤 Customer Login
+          </button>
+          <button type="button" class="payment-toggle-btn" id="portal-tab-employee" onclick="kwbLogin.switchPortal('employee')">
+            👷 Employee / Admin
+          </button>
+        </div>
+
+        <!-- Customer Portal -->
+        <div id="customer-auth-panel">
+          <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.75rem;">
+            <button type="button" class="btn btn-primary btn-sm" id="cust-mode-signin" onclick="kwbLogin.switchCustomerMode('signin')" style="flex: 1;">Sign In</button>
+            <button type="button" class="btn btn-outline btn-sm" id="cust-mode-register" onclick="kwbLogin.switchCustomerMode('register')" style="flex: 1;">Create Account</button>
+          </div>
+
+          <form id="customer-signin-form" onsubmit="kwbLogin.submitCustomerSignIn(event)">
+            <div class="form-group">
+              <label class="form-label">10-Digit Mobile Number or Email *</label>
+              <input type="text" id="cust-login-identifier" class="form-input" placeholder="e.g. 9861012345 or name@email.com" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Password *</label>
+              <input type="password" id="cust-login-password" class="form-input" placeholder="Enter your password" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;" id="cust-signin-btn">
+              Sign In ➔
+            </button>
+          </form>
+
+          <form id="customer-register-form" class="hidden" onsubmit="kwbLogin.submitCustomerRegister(event)">
+            <div class="form-group">
+              <label class="form-label">Full Name *</label>
+              <input type="text" id="cust-reg-name" class="form-input" placeholder="e.g. Subrat Mohanty" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">10-Digit Mobile Number *</label>
+              <input type="tel" id="cust-reg-phone" class="form-input" placeholder="e.g. 9861012345" inputmode="numeric" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Address (Optional)</label>
+              <input type="email" id="cust-reg-email" class="form-input" placeholder="name@example.com">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Password * (min 8 chars, letters + numbers)</label>
+              <input type="password" id="cust-reg-password" class="form-input" placeholder="Create a strong password" minlength="8" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;" id="cust-reg-btn">
+              Create Account &amp; Continue ➔
+            </button>
+          </form>
+        </div>
+
+        <!-- Employee / Admin Portal -->
+        <div id="employee-auth-panel" class="hidden">
+          <div style="background: #FFFBEB; border: 1px solid #FDE68A; border-radius: var(--radius-md); padding: 0.75rem 0.9rem; font-size: 0.82rem; color: #78350F; margin-bottom: 1rem;">
+            🛡️ Restricted to authorized Kaam Wale Bhaiya dispatchers &amp; administrators.
+          </div>
+          <form id="employee-signin-form" onsubmit="kwbLogin.submitEmployeeSignIn(event)">
+            <div class="form-group">
+              <label class="form-label">Staff Email or Mobile Number *</label>
+              <input type="text" id="emp-login-identifier" class="form-input" placeholder="e.g. admin@kaamwalebhaiya.in" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Staff Password *</label>
+              <input type="password" id="emp-login-password" class="form-input" placeholder="Enter staff password" required>
+            </div>
+            <button type="submit" class="btn btn-amber btn-lg" style="width: 100%;" id="emp-signin-btn">
+              Sign In to Operations Console ➔
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/components.js"></script>
+  <script src="/js/login.js"></script>
+</body>
+</html>

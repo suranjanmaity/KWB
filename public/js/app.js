@@ -28,6 +28,20 @@ const app = {
       await window.kwbI18n.init();
     }
 
+    if (window.kwbApi && window.kwbApi.getMe) {
+      try {
+        const me = await window.kwbApi.getMe();
+        if (me.success && me.authenticated && me.user) {
+          window.kwbState.currentUser = me.user;
+          localStorage.setItem('kwb_user_name', me.user.full_name || '');
+          localStorage.setItem('kwb_user_phone', me.user.phone || '');
+          if (window.kwbLayout && window.kwbLayout.updateAuthUI) {
+            window.kwbLayout.updateAuthUI(me.user);
+          }
+        }
+      } catch (e) {}
+    }
+
     // 3. Load domain data
     if (window.kwbLocations) {
       await window.kwbLocations.load();

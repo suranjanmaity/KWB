@@ -172,6 +172,27 @@ CREATE TABLE IF NOT EXISTS public.reviews (
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+-- 11. Users & Role Accounts Table (Customers, Employees, Admins)
+CREATE TABLE IF NOT EXISTS public.users (
+    id TEXT PRIMARY KEY,
+    full_name TEXT NOT NULL,
+    phone TEXT UNIQUE NOT NULL,
+    email TEXT UNIQUE,
+    role TEXT NOT NULL DEFAULT 'customer' CHECK (role IN ('customer', 'employee', 'admin')),
+    password_hash TEXT NOT NULL,
+    is_active BOOLEAN NOT NULL DEFAULT true,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 12. User Sessions Table (HTTP-only hashed session tokens)
+CREATE TABLE IF NOT EXISTS public.user_sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES public.users (id) ON DELETE CASCADE,
+    expires_at TIMESTAMPTZ NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 -- Indexes (including all Foreign Keys and lookup columns)
 CREATE INDEX IF NOT EXISTS idx_services_category ON public.services (category_id);
 CREATE INDEX IF NOT EXISTS idx_bookings_phone ON public.bookings (customer_phone);
@@ -182,6 +203,9 @@ CREATE INDEX IF NOT EXISTS idx_technicians_city ON public.technicians (city_id);
 CREATE INDEX IF NOT EXISTS idx_queries_status ON public.queries (status);
 CREATE INDEX IF NOT EXISTS idx_cab_vehicles_location ON public.cab_vehicles (location_id);
 CREATE INDEX IF NOT EXISTS idx_cab_vehicles_category ON public.cab_vehicles (category_id);
+CREATE INDEX IF NOT EXISTS idx_users_role ON public.users (role);
+CREATE INDEX IF NOT EXISTS idx_user_sessions_user_id ON public.user_sessions (user_id);
+CREATE INDEX IF NOT EXISTS idx_user_sessions_expires_at ON public.user_sessions (expires_at);
 
 -- Enable Row Level Security (RLS) on all tables in public schema
 ALTER TABLE public.locations ENABLE ROW LEVEL SECURITY;
@@ -194,3 +218,5 @@ ALTER TABLE public.coupons ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.bookings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.queries ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.reviews ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.user_sessions ENABLE ROW LEVEL SECURITY;

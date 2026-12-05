@@ -7,6 +7,9 @@ const { Readable } = require('stream');
 
 const app = require('../server/app');
 const db = require('../server/db/database');
+const authCrypto = require('../server/utils/authCrypto');
+const { parseCookies } = require('../server/middleware/auth');
+const { createRateLimiter } = require('../server/middleware/rateLimit');
 
 // In-memory stream dispatcher for Express 5 route testing
 function request(reqPath, options = {}) {
@@ -40,26 +43,36 @@ function request(reqPath, options = {}) {
     const res = {
       statusCode: 200,
       headers: {},
-      setHeader(k, v) { this.headers[k] = v; },
-      getHeader(k) { return this.headers[k]; },
-      removeHeader(k) { delete this.headers[k]; },
+      setHeader(k, v) { this.headers[k.toLowerCase()] = v; },
+      getHeader(k) { return this.headers[k.toLowerCase()]; },
+      removeHeader(k) { delete this.headers[k.toLowerCase()]; },
       status(code) { this.statusCode = code; return this; },
-      json(data) { resolve({ status: this.statusCode, body: data }); },
+      redirect(codeOrUrl, maybeUrl) {
+        if (typeof codeOrUrl === 'number') {
+          this.statusCode = codeOrUrl;
+          this.headers.location = maybeUrl;
+        } else {
+          this.statusCode = 302;
+          this.headers.location = codeOrUrl;
+        }
+        resolve({ status: this.statusCode, headers: this.headers, body: null });
+      },
+      json(data) { resolve({ status: this.statusCode, headers: this.headers, body: data }); },
       send(data) {
         try {
-          resolve({ status: this.statusCode, body: typeof data === 'string' ? JSON.parse(data) : data });
+          resolve({ status: this.statusCode, headers: this.headers, body: typeof data === 'string' ? JSON.parse(data) : data });
         } catch (e) {
-          resolve({ status: this.statusCode, body: data });
+          resolve({ status: this.statusCode, headers: this.headers, body: data });
         }
       },
       end(data) {
         if (data) {
           try {
-            resolve({ status: this.statusCode, body: JSON.parse(data) });
+            resolve({ status: this.statusCode, headers: this.headers, body: JSON.parse(data) });
             return;
           } catch (e) {}
         }
-        resolve({ status: this.statusCode, body: data });
+        resolve({ status: this.statusCode, headers: this.headers, body: data });
       }
     };
 
@@ -140,6 +153,10 @@ async function runTests() {
       'public/track.html',
       'public/support.html',
       'public/admin.html',
+      'public/login.html',
+      'server/middleware/auth.js',
+      'server/controllers/authController.js',
+      'server/utils/authCrypto.js',
       'server/db/schema.sql',
       'server/db/setupDb.js',
       '.github/workflows/deploy.yml'
@@ -150,6 +167,8 @@ async function runTests() {
 
     const schemaContent = fs.readFileSync(path.resolve(__dirname, '../server/db/schema.sql'), 'utf8');
     assert(schemaContent.includes('ENABLE ROW LEVEL SECURITY'), 'schema.sql must enable RLS for Supabase');
+    assert(schemaContent.includes('CREATE TABLE IF NOT EXISTS public.users'), 'schema.sql must define users table');
+    assert(schemaContent.includes('CREATE TABLE IF NOT EXISTS public.user_sessions'), 'schema.sql must define user_sessions table');
 
     const flattenKeys = (obj, prefix = '') =>
       Object.entries(obj).flatMap(([k, v]) =>
@@ -167,6 +186,8 @@ async function runTests() {
       'public/js/features',
       'server',
       'server/controllers',
+      'server/middleware',
+      'server/utils',
       'server/routes',
       'server/db',
       'server/seeds'
@@ -180,6 +201,47 @@ async function runTests() {
         }
       }
     }
+  });
+
+  // 3. Password hashing, pepper, HMAC session cookies & rate limiting
+  await test('Auth crypto uses hardened peppered scrypt-v2, HMAC session signing & rate limiting', async () => {
+    const hash = authCrypto.hashPassword('Secret@123');
+    assert(hash.startsWith('scrypt-v2$32768$8$1$'));
+    assert.strictEqual(authCrypto.needsRehash(hash), false);
+    assert.strictEqual(authCrypto.verifyPassword('Secret@123', hash), true);
+    assert.strictEqual(authCrypto.verifyPassword('WrongPass1', hash), false);
+    assert.strictEqual(authCrypto.normalizePhone('+91 98610-12345'), '9861012345');
+
+    assert(authCrypto.validatePasswordStrength('123456') !== null);
+    assert(authCrypto.validatePasswordStrength('abcdefgh') !== null);
+    assert.strictEqual(authCrypto.validatePasswordStrength('Secret@123'), null);
+
+    const rawTok = authCrypto.generateSessionToken();
+    const signed = authCrypto.signSessionToken(rawTok);
+    assert.strictEqual(authCrypto.verifySignedSessionCookie(signed), rawTok);
+    assert.strictEqual(authCrypto.verifySignedSessionCookie(`${signed}tampered`), null);
+
+    const tokHash = authCrypto.hashSessionToken(rawTok);
+    assert.notStrictEqual(rawTok, tokHash);
+    assert.strictEqual(tokHash.length, 64);
+
+    const parsed = parseCookies('foo=bar; kwb_session=abc%2B123');
+    assert.strictEqual(parsed.kwb_session, 'abc+123');
+
+    const limiter = createRateLimiter({ windowMs: 60000, maxAttempts: 2, keyPrefix: 'test' });
+    let blockedStatus = 0;
+    for (let i = 0; i < 3; i++) {
+      await new Promise((r) => {
+        const req = { headers: {}, socket: { remoteAddress: '10.0.0.1' }, body: { identifier: 'user1' } };
+        const res = {
+          setHeader() {},
+          status(code) { blockedStatus = code; return this; },
+          json() { r(); }
+        };
+        limiter(req, res, r);
+      });
+    }
+    assert.strictEqual(blockedStatus, 429);
   });
 
   const hasLiveDb = Boolean(
@@ -370,16 +432,80 @@ async function runTests() {
       createdBookingId = res.body.data.id;
     });
 
-    await test('GET /api/bookings/:id retrieves full booking', async () => {
-      assert(createdBookingId);
-      const res = await request(`/api/bookings/${createdBookingId}`);
-      assert.strictEqual(res.status, 200);
-      assert.strictEqual(res.body.data.id, createdBookingId);
+    await test('Unauthenticated access to protected pages & APIs is blocked', async () => {
+      const adminPage = await request('/admin');
+      assert.strictEqual(adminPage.status, 302);
+      assert(adminPage.headers.location.includes('/login'));
+
+      const trackPage = await request('/track');
+      assert.strictEqual(trackPage.status, 302);
+      assert(trackPage.headers.location.includes('/login'));
+
+      const supportPage = await request('/support');
+      assert.strictEqual(supportPage.status, 302);
+      assert(supportPage.headers.location.includes('/login'));
+
+      const unauthMetrics = await request('/api/admin/metrics');
+      assert.strictEqual(unauthMetrics.status, 401);
+
+      const unauthBooking = await request(`/api/bookings/${createdBookingId}`);
+      assert.strictEqual(unauthBooking.status, 401);
     });
 
-    // 12. Admin Metrics
-    await test('GET /api/admin/metrics returns real-time dashboard analytics', async () => {
-      const res = await request('/api/admin/metrics');
+    await test('Customer login allows own booking tracking and blocks admin & other customers', async () => {
+      const regRes = await request('/api/auth/register', {
+        method: 'POST',
+        body: {
+          full_name: 'Sambit Kumar Panda',
+          phone: '9861998877',
+          password: 'UserPass@123'
+        }
+      });
+      assert.strictEqual(regRes.status, 201);
+      const custCookie = regRes.headers['set-cookie'].split(';')[0];
+
+      const ownRes = await request(`/api/bookings/${createdBookingId}`, {
+        headers: { cookie: custCookie }
+      });
+      assert.strictEqual(ownRes.status, 200);
+      assert.strictEqual(ownRes.body.data.id, createdBookingId);
+
+      const custAdminRes = await request('/api/admin/metrics', {
+        headers: { cookie: custCookie }
+      });
+      assert.strictEqual(custAdminRes.status, 403);
+
+      const otherReg = await request('/api/auth/register', {
+        method: 'POST',
+        body: {
+          full_name: 'Other Customer',
+          phone: '9861777777',
+          password: 'UserPass@123'
+        }
+      });
+      const otherCookie = otherReg.headers['set-cookie'].split(';')[0];
+      const forbiddenRes = await request(`/api/bookings/${createdBookingId}`, {
+        headers: { cookie: otherCookie }
+      });
+      assert.strictEqual(forbiddenRes.status, 403);
+    });
+
+    // 12. Admin Login & Metrics
+    await test('Admin login accesses /api/admin/metrics and manages staff accounts', async () => {
+      const loginRes = await request('/api/auth/login', {
+        method: 'POST',
+        body: {
+          identifier: process.env.ADMIN_EMAIL || 'admin@kaamwalebhaiya.in',
+          password: process.env.ADMIN_PASSWORD || 'KwbAdmin@2026',
+          portal: 'employee'
+        }
+      });
+      assert.strictEqual(loginRes.status, 200);
+      const adminCookie = loginRes.headers['set-cookie'].split(';')[0];
+
+      const res = await request('/api/admin/metrics', {
+        headers: { cookie: adminCookie }
+      });
       assert.strictEqual(res.status, 200);
       assert.strictEqual(res.body.success, true);
       assert(res.body.data.summary.totalBookings >= 1);

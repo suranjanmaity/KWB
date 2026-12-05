@@ -13,6 +13,23 @@ const tracking = {
       });
     }
 
+    try {
+      const me = await window.kwbApi.getMe();
+      if (!me.success || !me.authenticated) {
+        window.location.href = `/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+        return;
+      }
+      const badge = document.getElementById('track-user-badge');
+      const logoutBtn = document.getElementById('track-logout-btn');
+      if (badge) {
+        badge.textContent = `👤 ${me.user.full_name} (${me.user.phone})`;
+        badge.classList.remove('hidden');
+      }
+      if (logoutBtn) logoutBtn.classList.remove('hidden');
+
+      await this.loadMyBookings();
+    } catch (e) {}
+
     const urlParams = new URLSearchParams(window.location.search);
     const bookingId = urlParams.get('id');
 
@@ -20,6 +37,38 @@ const tracking = {
       if (input) input.value = bookingId;
       await this.trackOrder(bookingId);
     }
+  },
+
+  async logout() {
+    await window.kwbApi.logout();
+    window.location.href = '/login?next=/track';
+  },
+
+  async loadMyBookings() {
+    const card = document.getElementById('my-bookings-card');
+    const list = document.getElementById('my-bookings-list');
+    if (!card || !list) return;
+
+    try {
+      const res = await window.kwbApi.getMyBookings();
+      if (res.success && Array.isArray(res.data) && res.data.length > 0) {
+        card.classList.remove('hidden');
+        list.innerHTML = res.data.map(b => `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; padding:0.75rem; background:var(--bg-main); border:1px solid var(--border-subtle); border-radius:var(--radius-md);">
+            <div>
+              <strong style="color:var(--navy-primary);">${b.id}</strong>
+              <span class="status-badge ${b.status}" style="margin-left:0.4rem;">${b.status}</span>
+              <div style="font-size:0.78rem; color:var(--text-muted); margin-top:0.2rem;">
+                📅 ${b.scheduled_date} • ${b.locality || ''} • ₹${b.total_amount}
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('tracking-search-input').value='${b.id}'; kwbTracking.trackOrder('${b.id}');">
+              Track ➔
+            </button>
+          </div>
+        `).join('');
+      }
+    } catch (e) {}
   },
 
   async handleSearch() {
@@ -53,6 +102,9 @@ const tracking = {
         this.renderTrackingDetails(res.data);
         if (resultEl) resultEl.classList.remove('hidden');
       } else {
+        if (res.message && window.kwbComponents) {
+          window.kwbComponents.showToast(res.message, 'error');
+        }
         if (notFoundEl) notFoundEl.classList.remove('hidden');
       }
     } catch (e) {
