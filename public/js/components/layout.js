@@ -109,7 +109,7 @@ window.kwbLayout = {
               <span style="color:#94A3B8; font-weight:700;">›</span>
             </a>
 
-            <a href="https://wa.me/919861012345?text=Namaste%20Kaam%20Wale%20Bhaiya!%20I%20need%20help." target="_blank" class="side-menu-item">
+            <a href="https://wa.me/917008982174?text=Namaste%20Kaam%20Wale%20Bhaiya!%20I%20need%20help." target="_blank" class="side-menu-item">
               <div class="side-menu-left">
                 <div class="side-menu-icon whatsapp">💬</div>
                 <div>
@@ -384,8 +384,8 @@ window.kwbLayout = {
             <div>
               <h4 style="color:#FBBF24; font-size:0.96rem; margin-bottom:0.85rem;" data-i18n="footer.helpHeading">Help & Account</h4>
               <ul style="color:#CBD5E1; font-size:0.86rem; display:flex; flex-direction:column; gap:0.45rem;">
-                <li>📞 <a href="tel:18001234567">1800-KWB-ODISHA</a></li>
-                <li>💬 <a href="https://wa.me/919861012345" target="_blank">WhatsApp Help Centre</a></li>
+                <li>📞 <a href="tel:+917008982174">+91 70089 82174</a></li>
+                <li>💬 <a href="https://wa.me/917008982174" target="_blank">WhatsApp Help Centre</a></li>
                 <li>📦 <a href="/track">My Orders / Track Booking</a></li>
                 <li>🛠️ <a href="/support">Support & Pincode Check</a></li>
                 <li>⚙️ <a href="/admin">Employee / Admin Login</a></li>
@@ -400,7 +400,7 @@ window.kwbLayout = {
         </div>
       </footer>
 
-      <a href="https://wa.me/919861012345?text=Namaste%20Kaam%20Wale%20Bhaiya!%20I%20want%20to%20book%20a%20service." target="_blank" class="floating-whatsapp-btn" title="Chat on WhatsApp" id="floating-whatsapp">
+      <a href="https://wa.me/917008982174?text=Namaste%20Kaam%20Wale%20Bhaiya!%20I%20want%20to%20book%20a%20service." target="_blank" class="floating-whatsapp-btn" title="Chat on WhatsApp" id="floating-whatsapp">
         💬
       </a>
     `;

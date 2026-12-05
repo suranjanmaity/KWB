@@ -59,7 +59,7 @@ The platform embraces the official theme from `hero.png`:
 ### 6. 🚨 15-Minute Emergency Callback & Support Center
 - Dedicated `/support` page with 15-minute callback trigger for urgent electrical sparks, pipe leaks, or motor breakdown
 - Direct WhatsApp chat integration (`wa.me`) with prefilled booking messages
-- Toll-free Odisha helpline: `1800-KWB-ODISHA`
+- Direct Odisha helpline & WhatsApp: `+91 70089 82174`
 
 ### 7. 📊 Operations & Dispatch Admin Portal
 - Accessible at `/admin`
@@ -208,5 +208,5 @@ KWB/
 
 ## 👨‍💼 Support & Operations
 - **Email**: support@kaamwalebhaiya.in
-- **Helpline**: 1800-KWB-ODISHA (+91 98610 12345)
+- **Helpline**: +91 70089 82174 (`+917008982174`)
 - **Headquarters**: Saheed Nagar, Bhubaneswar, Odisha - 751007

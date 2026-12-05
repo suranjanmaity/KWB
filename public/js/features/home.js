@@ -204,8 +204,8 @@ window.kwbHome = {
           </div>
           <div class="flex items-center gap-3 flex-wrap">
             <div class="yellow-brush-pill" style="margin-bottom:0;" data-i18n="needHelp.pill">Quick Service • Reliable Support</div>
-            <a href="tel:18001234567" class="btn btn-amber btn-pill">📞 1800-KWB-ODISHA</a>
-            <a href="https://wa.me/919861012345" target="_blank" class="btn btn-whatsapp btn-pill" data-i18n="needHelp.whatsapp">💬 WhatsApp</a>
+            <a href="tel:+917008982174" class="btn btn-amber btn-pill">📞 +91 70089 82174</a>
+            <a href="https://wa.me/917008982174" target="_blank" class="btn btn-whatsapp btn-pill" data-i18n="needHelp.whatsapp">💬 WhatsApp</a>
           </div>
         </div>
       </div>
@@ -246,8 +246,8 @@ window.kwbHome = {
               Enter your details and our Odisha operations team will call you back within 15 minutes!
             </p>
             <div class="flex items-center gap-2 flex-wrap">
-              <a href="https://wa.me/919861012345?text=Namaste%20Kaam%20Wale%20Bhaiya!%20I%20need%20urgent%20service." target="_blank" class="btn btn-whatsapp btn-pill" data-i18n="callback.whatsappBtn">💬 WhatsApp Us</a>
-              <a href="tel:18001234567" class="btn btn-outline btn-pill">📞 1800-KWB-ODISHA</a>
+              <a href="https://wa.me/917008982174?text=Namaste%20Kaam%20Wale%20Bhaiya!%20I%20need%20urgent%20service." target="_blank" class="btn btn-whatsapp btn-pill" data-i18n="callback.whatsappBtn">💬 WhatsApp Us</a>
+              <a href="tel:+917008982174" class="btn btn-outline btn-pill">📞 +91 70089 82174</a>
             </div>
           </div>
 

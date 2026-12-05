@@ -218,7 +218,7 @@ window.kwbCabs = {
               Vehicles ready for immediate dispatch @ <strong>₹15/km</strong>. Call our desk for instant pickup.
             </p>
             <div style="margin-top:0.85rem;">
-              <a href="tel:18001234567" class="btn btn-primary btn-sm btn-pill">📞 Call Dispatch: 1800-KWB-ODISHA</a>
+              <a href="tel:+917008982174" class="btn btn-primary btn-sm btn-pill">📞 Call Dispatch: +91 70089 82174</a>
             </div>
           </div>
         `;

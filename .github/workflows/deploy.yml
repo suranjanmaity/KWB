@@ -69,6 +69,10 @@ jobs:
           SUPABASE_DB_NAME: ${{ vars.SUPABASE_DB_NAME || 'postgres' }}
           SUPABASE_DB_USER: ${{ vars.SUPABASE_DB_USER || 'postgres' }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          PASSWORD_PEPPER: ${{ secrets.PASSWORD_PEPPER }}
+          SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          EMPLOYEE_PASSWORD: ${{ secrets.EMPLOYEE_PASSWORD }}
         run: |
           if [ -n "$DATABASE_URL" ] || [ -n "$SUPABASE_DB_PASSWORD" ]; then
             npm run db:setup
@@ -97,6 +101,10 @@ jobs:
           SUPABASE_DB_NAME: ${{ vars.SUPABASE_DB_NAME || 'postgres' }}
           SUPABASE_DB_USER: ${{ vars.SUPABASE_DB_USER || 'postgres' }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          PASSWORD_PEPPER: ${{ secrets.PASSWORD_PEPPER }}
+          SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          EMPLOYEE_PASSWORD: ${{ secrets.EMPLOYEE_PASSWORD }}
         run: |
           if [ -n "$DATABASE_URL" ] || [ -n "$SUPABASE_DB_PASSWORD" ]; then
             docker run -d --name kwb-smoke -p 3000:3000 \
@@ -106,6 +114,10 @@ jobs:
               -e SUPABASE_DB_NAME \
               -e SUPABASE_DB_USER \
               -e SUPABASE_DB_PASSWORD \
+              -e PASSWORD_PEPPER \
+              -e SESSION_SECRET \
+              -e ADMIN_PASSWORD \
+              -e EMPLOYEE_PASSWORD \
               kwb-app:${{ github.sha }}
           else
             docker run -d --name kwb-smoke --network host \

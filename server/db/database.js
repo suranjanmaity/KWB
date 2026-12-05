@@ -283,7 +283,7 @@ async function seedDatabase() {
   // 11. Default Admin & Employee Accounts (seed if missing)
   const adminRow = await queryOne("SELECT COUNT(*) as count FROM public.users WHERE role = 'admin'");
   if (Number(adminRow.count) === 0) {
-    const adminPhone = normalizePhone(process.env.ADMIN_PHONE || '9861000001');
+    const adminPhone = normalizePhone(process.env.ADMIN_PHONE || '7008982174');
     const adminEmail = (process.env.ADMIN_EMAIL || 'admin@kaamwalebhaiya.in').trim().toLowerCase();
     const adminPass = process.env.ADMIN_PASSWORD || 'KwbAdmin@2026';
     await execute(`

@@ -288,7 +288,7 @@ window.kwbModals = {
           <div style="margin-top:0.3rem;">🛡️ Warranty: <strong>30-Day Guarantee Active</strong></div>
         </div>
         <div class="flex gap-2 justify-center flex-wrap">
-          <a href="https://wa.me/919861012345?text=Namaste%20Kaam%20Wale%20Bhaiya!%20My%20Request%20ID%20is%20${requestId}" target="_blank" class="btn btn-whatsapp btn-pill">
+          <a href="https://wa.me/917008982174?text=Namaste%20Kaam%20Wale%20Bhaiya!%20My%20Request%20ID%20is%20${requestId}" target="_blank" class="btn btn-whatsapp btn-pill">
             💬 WhatsApp Desk
           </a>
           <button class="btn btn-primary btn-pill" onclick="kwbUi.closeModal()">Done</button>
