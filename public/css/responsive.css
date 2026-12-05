@@ -400,6 +400,10 @@
     padding: 1rem;
   }
 
+  .packer-endpoint-subgrid {
+    grid-template-columns: 1fr;
+  }
+
   .packer-quote-card {
     padding: 1.1rem;
   }

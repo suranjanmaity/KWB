@@ -899,6 +899,20 @@
   margin-bottom: 1.5rem;
 }
 
+.packer-endpoint-card {
+  background: #F8FAFC;
+  border: 1.5px solid #DCE5F2;
+  border-radius: var(--radius-md);
+  padding: 0.9rem;
+  min-width: 0;
+}
+
+.packer-endpoint-subgrid {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 0.65rem;
+}
+
 .route-arrow-badge {
   width: 40px;
   height: 40px;

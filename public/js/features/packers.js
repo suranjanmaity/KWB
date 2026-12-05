@@ -51,14 +51,38 @@ window.kwbPackers = {
           </div>
 
           <div class="location-route-inputs">
-            <div class="form-group" style="margin-bottom:0;">
-              <label class="form-label">Select FROM Hub *</label>
-              <select id="packer-from-location" class="form-select" onchange="kwbPackers.calculateQuote()"></select>
+            <div class="packer-endpoint-card">
+              <div class="form-group" style="margin-bottom:0.65rem;">
+                <label class="form-label">Pickup Hub / City (FROM) *</label>
+                <select id="packer-from-location" class="form-select" onchange="kwbPackers.handleFromHubChange()"></select>
+              </div>
+              <div class="packer-endpoint-subgrid">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label">Pickup Pincode *</label>
+                  <input type="text" id="packer-from-pincode" class="form-input" maxlength="6" inputmode="numeric" placeholder="e.g. 756045" oninput="kwbPackers.sanitizePincodeInput(this); kwbPackers.scheduleQuote()" onchange="kwbPackers.calculateQuote()">
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label">Locality / Area</label>
+                  <input type="text" id="packer-from-area" class="form-input" placeholder="e.g. Uttareswar, Station Rd" oninput="kwbPackers.scheduleQuote()" onchange="kwbPackers.calculateQuote()">
+                </div>
+              </div>
             </div>
             <div class="route-arrow-badge">➔</div>
-            <div class="form-group" style="margin-bottom:0;">
-              <label class="form-label">Enter TO Destination *</label>
-              <input type="text" id="packer-to-location" class="form-input" placeholder="Type destination city, area, or full address" oninput="kwbPackers.scheduleQuote()" onchange="kwbPackers.calculateQuote()">
+            <div class="packer-endpoint-card">
+              <div class="form-group" style="margin-bottom:0.65rem;">
+                <label class="form-label">Destination City / Town (TO) *</label>
+                <input type="text" id="packer-to-location" class="form-input" placeholder="e.g. Bhubaneswar, Cuttack, Pune" oninput="kwbPackers.scheduleQuote()" onchange="kwbPackers.calculateQuote()">
+              </div>
+              <div class="packer-endpoint-subgrid">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label">Destination Pincode *</label>
+                  <input type="text" id="packer-to-pincode" class="form-input" maxlength="6" inputmode="numeric" placeholder="e.g. 751024" oninput="kwbPackers.sanitizePincodeInput(this); kwbPackers.scheduleQuote()" onchange="kwbPackers.calculateQuote()">
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label">Locality / Area</label>
+                  <input type="text" id="packer-to-area" class="form-input" placeholder="e.g. Patia, Khandagiri" oninput="kwbPackers.scheduleQuote()" onchange="kwbPackers.calculateQuote()">
+                </div>
+              </div>
             </div>
           </div>
 
@@ -131,6 +155,7 @@ window.kwbPackers = {
 
   async load() {
     try {
+      this.syncFromLocationDefaults();
       const res = await window.kwbApi.getPackerItems();
       if (res.success && res.data) {
         this.allPackerItems = res.data;
@@ -141,6 +166,30 @@ window.kwbPackers = {
     } catch (e) {
       console.warn('Error loading packer items:', e);
     }
+  },
+
+  sanitizePincodeInput(inputEl) {
+    if (!inputEl) return;
+    inputEl.value = String(inputEl.value || '').replace(/\D/g, '').slice(0, 6);
+  },
+
+  syncFromLocationDefaults(forceOverwrite = false) {
+    const fromSelect = document.getElementById('packer-from-location');
+    const fromPinInput = document.getElementById('packer-from-pincode');
+    if (!fromSelect || !fromPinInput) return;
+
+    const fromId = fromSelect.value || 'loc-soro';
+    const locations = (window.kwbLocations && window.kwbLocations.allLocations) || [];
+    const loc = locations.find(l => l.id === fromId);
+    const defaultPin = loc && Array.isArray(loc.pincodes) && loc.pincodes.length ? String(loc.pincodes[0]) : '';
+    if (defaultPin && (forceOverwrite || !fromPinInput.value.trim())) {
+      fromPinInput.value = defaultPin;
+    }
+  },
+
+  handleFromHubChange() {
+    this.syncFromLocationDefaults(true);
+    this.calculateQuote();
   },
 
   populateDropdown(filterQuery = '') {
@@ -280,7 +329,16 @@ window.kwbPackers = {
     }[ch]));
   },
 
-  buildLocalQuoteFallback(fromId, fromSelect, toLocation) {
+  formatEndpointLabel(city, pincode, area) {
+    const parts = [];
+    if (area) parts.push(area);
+    if (city) parts.push(city);
+    const base = parts.join(', ');
+    if (base && pincode) return `${base} - ${pincode}`;
+    return base || pincode || '';
+  },
+
+  buildLocalQuoteFallback(fromId, fromSelect, toLocation, routeDetails = {}) {
     let totalItemsCount = 0;
     let totalVolumeCft = 0;
     for (const it of this.selectedItems) {
@@ -310,10 +368,15 @@ window.kwbPackers = {
     const fromName = (fromLoc && fromLoc.city_name)
       || (selectedOpt ? selectedOpt.textContent.replace(/\s*\(.*?\)\s*$/, '').trim() : '')
       || 'Soro';
+    const defaultFromPin = fromLoc && Array.isArray(fromLoc.pincodes) && fromLoc.pincodes.length ? String(fromLoc.pincodes[0]) : '';
 
     return {
       from_location: fromName,
+      from_pincode: routeDetails.from_pincode || defaultFromPin || null,
+      from_area: routeDetails.from_area || null,
       to_location: toLocation || null,
+      to_pincode: routeDetails.to_pincode || null,
+      to_area: routeDetails.to_area || null,
       distance_km: null,
       rate_per_km: 15,
       transit_cost_pending: true,
@@ -328,16 +391,18 @@ window.kwbPackers = {
 
   renderQuoteCard(quoteContainer, d) {
     this.lastQuote = d;
-    const destLabel = d.to_location ? this.escapeHtml(d.to_location) : 'Enter destination above';
+    const fromLabel = this.formatEndpointLabel(d.from_location, d.from_pincode, d.from_area) || d.from_location || 'Soro';
+    const toText = this.formatEndpointLabel(d.to_location, d.to_pincode, d.to_area);
+    const destLabel = toText ? this.escapeHtml(toText) : 'Enter destination & pincode above';
     quoteContainer.innerHTML = `
       <div class="packer-quote-grid">
         <div class="packer-quote-stat">
           <div class="packer-quote-label">Moving Route</div>
           <div class="packer-quote-route">
-            📍 ${this.escapeHtml(d.from_location)} ➔ ${destLabel}
+            📍 ${this.escapeHtml(fromLabel)} ➔ ${destLabel}
           </div>
           <div class="packer-quote-sub">
-            ${d.distance_km ? `Approx. hub distance: ~${d.distance_km} km` : 'Custom destination address'}
+            ${d.distance_km ? `Approx. hub distance: ~${d.distance_km} km` : 'Precise pickup & drop with pincode'}
           </div>
         </div>
         <div class="packer-quote-stat">
@@ -369,16 +434,26 @@ window.kwbPackers = {
 
   async calculateQuote() {
     const fromSelect = document.getElementById('packer-from-location');
+    const fromPinInput = document.getElementById('packer-from-pincode');
+    const fromAreaInput = document.getElementById('packer-from-area');
     const toInput = document.getElementById('packer-to-location');
+    const toPinInput = document.getElementById('packer-to-pincode');
+    const toAreaInput = document.getElementById('packer-to-area');
     const quoteContainer = document.getElementById('packer-quote-output');
 
     if (!fromSelect || !toInput || !quoteContainer) return;
 
     const fromId = fromSelect.value || 'loc-soro';
     const toLocation = (toInput.value || '').trim();
+    const routeDetails = {
+      from_pincode: fromPinInput ? fromPinInput.value.trim() : '',
+      from_area: fromAreaInput ? fromAreaInput.value.trim() : '',
+      to_pincode: toPinInput ? toPinInput.value.trim() : '',
+      to_area: toAreaInput ? toAreaInput.value.trim() : ''
+    };
 
     try {
-      const res = await window.kwbApi.calculatePackerEstimate(fromId, toLocation, this.selectedItems);
+      const res = await window.kwbApi.calculatePackerEstimate(fromId, toLocation, this.selectedItems, routeDetails);
       if (res && res.success && res.data) {
         this.renderQuoteCard(quoteContainer, res.data);
         return;
@@ -388,23 +463,46 @@ window.kwbPackers = {
       console.warn('Packer quote error, using local calculation:', e);
     }
 
-    const fallback = this.buildLocalQuoteFallback(fromId, fromSelect, toLocation);
+    const fallback = this.buildLocalQuoteFallback(fromId, fromSelect, toLocation, routeDetails);
     this.renderQuoteCard(quoteContainer, fallback);
   },
 
   openBookingModal() {
+    const fromPinInput = document.getElementById('packer-from-pincode');
+    const fromAreaInput = document.getElementById('packer-from-area');
     const toInput = document.getElementById('packer-to-location');
-    const typedTo = toInput ? toInput.value.trim() : '';
-    const d = this.lastQuote || { from_location: 'Soro', total_estimate: 600, recommended_vehicle: 'Tata Ace (Chota Hathi)' };
-    const toLoc = typedTo || d.to_location || '';
+    const toPinInput = document.getElementById('packer-to-pincode');
+    const toAreaInput = document.getElementById('packer-to-area');
 
-    if (!toLoc) {
-      window.kwbComponents.showToast('Please enter your destination (TO) location first', 'error');
+    const fromPin = fromPinInput ? fromPinInput.value.trim() : '';
+    const fromArea = fromAreaInput ? fromAreaInput.value.trim() : '';
+    const typedTo = toInput ? toInput.value.trim() : '';
+    const toPin = toPinInput ? toPinInput.value.trim() : '';
+    const toArea = toAreaInput ? toAreaInput.value.trim() : '';
+
+    if (fromPin && !/^\d{6}$/.test(fromPin)) {
+      window.kwbComponents.showToast('Please enter a valid 6-digit pickup (FROM) pincode', 'error');
+      if (fromPinInput) fromPinInput.focus();
+      return;
+    }
+
+    const d = this.lastQuote || { from_location: 'Soro', total_estimate: 600, recommended_vehicle: 'Tata Ace (Chota Hathi)' };
+    const toLocCity = typedTo || d.to_location || '';
+
+    if (!toLocCity) {
+      window.kwbComponents.showToast('Please enter your destination (TO) city or location first', 'error');
       if (toInput) toInput.focus();
       return;
     }
 
-    const fromLoc = d.from_location || 'Soro';
+    if (!/^\d{6}$/.test(toPin)) {
+      window.kwbComponents.showToast('Please enter a valid 6-digit destination (TO) pincode', 'error');
+      if (toPinInput) toPinInput.focus();
+      return;
+    }
+
+    const fromLoc = this.formatEndpointLabel(d.from_location || 'Soro', fromPin || d.from_pincode, fromArea || d.from_area);
+    const toLoc = this.formatEndpointLabel(toLocCity, toPin, toArea || d.to_area);
     const estimate = d.total_estimate || 600;
     const vehicle = d.recommended_vehicle || 'Tata Ace (Chota Hathi)';
 
@@ -435,8 +533,8 @@ window.kwbPackers = {
           <input type="date" id="packer-book-date" class="form-input" value="${new Date().toISOString().split('T')[0]}">
         </div>
         <div class="form-group">
-          <label class="form-label">Pickup & Delivery Street Address</label>
-          <textarea id="packer-book-address" class="form-textarea" placeholder="From address and destination address..."></textarea>
+          <label class="form-label">Pickup & Delivery House/Flat Details</label>
+          <textarea id="packer-book-address" class="form-textarea" placeholder="House/Flat no., floor, lift availability, near landmark..."></textarea>
         </div>
         <button type="button" class="btn btn-primary btn-lg" style="width:100%;" onclick="kwbPackers.confirmBooking()">
           Confirm Shifting Request ➔
@@ -453,10 +551,22 @@ window.kwbPackers = {
       window.kwbComponents.showToast('Please enter your name and phone number', 'error');
       return;
     }
+    const fromPinInput = document.getElementById('packer-from-pincode');
+    const fromAreaInput = document.getElementById('packer-from-area');
     const toInput = document.getElementById('packer-to-location');
+    const toPinInput = document.getElementById('packer-to-pincode');
+    const toAreaInput = document.getElementById('packer-to-area');
     const d = this.lastQuote || { from_location: 'Soro', total_estimate: 600 };
-    const fromLoc = d.from_location || 'Soro';
-    const toLoc = (toInput && toInput.value.trim()) || d.to_location || 'Destination';
+    const fromLoc = this.formatEndpointLabel(
+      d.from_location || 'Soro',
+      (fromPinInput && fromPinInput.value.trim()) || d.from_pincode,
+      (fromAreaInput && fromAreaInput.value.trim()) || d.from_area
+    );
+    const toLoc = this.formatEndpointLabel(
+      (toInput && toInput.value.trim()) || d.to_location || 'Destination',
+      (toPinInput && toPinInput.value.trim()) || d.to_pincode,
+      (toAreaInput && toAreaInput.value.trim()) || d.to_area
+    );
     const estimate = d.total_estimate || 600;
 
     window.kwbUi.closeModal();

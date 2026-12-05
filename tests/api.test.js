@@ -353,12 +353,16 @@ async function runTests() {
       assert.strictEqual(res.body.data.length, 38);
     });
 
-    await test('POST /api/packers/estimate calculates Packing + Loading + Unloading quote with manual destination', async () => {
+    await test('POST /api/packers/estimate calculates Packing + Loading + Unloading quote with manual destination & pincode', async () => {
       const res = await request('/api/packers/estimate', {
         method: 'POST',
         body: {
           from_location_id: 'loc-soro',
+          from_pincode: '756045',
+          from_area: 'Uttareswar',
           to_location: 'Cuttack CDA Sector 6',
+          to_pincode: '753014',
+          to_area: 'Sector 6',
           items: [
             { name: 'Fridge', quantity: 1 },
             { name: 'Bed', quantity: 2 },
@@ -368,7 +372,11 @@ async function runTests() {
       });
       assert.strictEqual(res.status, 200);
       assert.strictEqual(res.body.success, true);
+      assert.strictEqual(res.body.data.from_pincode, '756045');
+      assert.strictEqual(res.body.data.from_area, 'Uttareswar');
       assert.strictEqual(res.body.data.to_location, 'Cuttack CDA Sector 6');
+      assert.strictEqual(res.body.data.to_pincode, '753014');
+      assert.strictEqual(res.body.data.to_area, 'Sector 6');
       assert.strictEqual(res.body.data.transit_cost_pending, true);
       assert.strictEqual(res.body.data.estimate_breakdown, 'Packing + Loading + Unloading');
       assert.strictEqual(res.body.data.rate_per_km, 15);

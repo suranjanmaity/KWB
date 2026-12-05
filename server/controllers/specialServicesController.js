@@ -135,7 +135,16 @@ const getPackerItems = async (req, res) => {
 
 const calculatePackerEstimate = async (req, res) => {
   try {
-    const { from_location_id, to_location_id, to_location, items } = req.body || {};
+    const {
+      from_location_id,
+      from_pincode,
+      from_area,
+      to_location_id,
+      to_location,
+      to_pincode,
+      to_area,
+      items
+    } = req.body || {};
 
     if (!from_location_id) {
       return res.status(400).json({ success: false, message: 'Please select a From location' });
@@ -146,7 +155,24 @@ const calculatePackerEstimate = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Selected From location not found' });
     }
 
+    const cleanPin = (val) => {
+      const digits = typeof val === 'string' || typeof val === 'number' ? String(val).replace(/\D/g, '') : '';
+      return digits.length === 6 ? digits : '';
+    };
+
+    let fromDefaultPins = [];
+    try {
+      fromDefaultPins = JSON.parse(fromLoc.pincodes || '[]');
+    } catch (e) {
+      fromDefaultPins = [];
+    }
+
+    const resolvedFromPincode = cleanPin(from_pincode) || fromDefaultPins[0] || '';
+    const resolvedFromArea = typeof from_area === 'string' ? from_area.trim() : '';
+
     let resolvedToName = typeof to_location === 'string' ? to_location.trim() : '';
+    const resolvedToPincode = cleanPin(to_pincode);
+    const resolvedToArea = typeof to_area === 'string' ? to_area.trim() : '';
     let resolvedToOdia = '';
     let matchedToLoc = null;
 
@@ -161,6 +187,22 @@ const calculatePackerEstimate = async (req, res) => {
     } else if (to_location_id) {
       matchedToLoc = await db.queryOne('SELECT * FROM locations WHERE id = ?', [to_location_id]);
       if (matchedToLoc) {
+        resolvedToName = matchedToLoc.city_name;
+        resolvedToOdia = matchedToLoc.city_name_odia || '';
+      }
+    }
+
+    if (!matchedToLoc && resolvedToPincode) {
+      const activeLocs = await db.queryAll('SELECT * FROM locations WHERE is_active = 1');
+      matchedToLoc = activeLocs.find((loc) => {
+        try {
+          const pins = JSON.parse(loc.pincodes || '[]');
+          return pins.includes(resolvedToPincode);
+        } catch (e) {
+          return false;
+        }
+      }) || null;
+      if (matchedToLoc && !resolvedToName) {
         resolvedToName = matchedToLoc.city_name;
         resolvedToOdia = matchedToLoc.city_name_odia || '';
       }
@@ -215,8 +257,12 @@ const calculatePackerEstimate = async (req, res) => {
       data: {
         from_location: fromLoc.city_name,
         from_location_odia: fromLoc.city_name_odia,
+        from_pincode: resolvedFromPincode || null,
+        from_area: resolvedFromArea || null,
         to_location: resolvedToName || null,
         to_location_odia: resolvedToOdia,
+        to_pincode: resolvedToPincode || null,
+        to_area: resolvedToArea || null,
         distance_km: distanceKm,
         rate_per_km: ratePerKm,
         transit_cost_pending: true,

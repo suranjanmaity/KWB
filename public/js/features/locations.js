@@ -62,6 +62,9 @@ window.kwbLocations = {
     if (packerFrom) {
       packerFrom.innerHTML = optionsHtml;
       packerFrom.value = window.kwbState.selectedCity.id || 'loc-soro';
+      if (window.kwbPackers && window.kwbPackers.syncFromLocationDefaults) {
+        window.kwbPackers.syncFromLocationDefaults();
+      }
     }
     if (packerTo && packerTo.tagName === 'SELECT') {
       packerTo.innerHTML = optionsHtml;
