@@ -353,12 +353,12 @@ async function runTests() {
       assert.strictEqual(res.body.data.length, 38);
     });
 
-    await test('POST /api/packers/estimate calculates moving quote @ ₹15/km', async () => {
+    await test('POST /api/packers/estimate calculates Packing + Loading + Unloading quote with manual destination', async () => {
       const res = await request('/api/packers/estimate', {
         method: 'POST',
         body: {
           from_location_id: 'loc-soro',
-          to_location_id: 'loc-bhadrak',
+          to_location: 'Cuttack CDA Sector 6',
           items: [
             { name: 'Fridge', quantity: 1 },
             { name: 'Bed', quantity: 2 },
@@ -368,9 +368,12 @@ async function runTests() {
       });
       assert.strictEqual(res.status, 200);
       assert.strictEqual(res.body.success, true);
+      assert.strictEqual(res.body.data.to_location, 'Cuttack CDA Sector 6');
+      assert.strictEqual(res.body.data.transit_cost_pending, true);
+      assert.strictEqual(res.body.data.estimate_breakdown, 'Packing + Loading + Unloading');
       assert.strictEqual(res.body.data.rate_per_km, 15);
       assert.strictEqual(res.body.data.total_items_count, 4);
-      assert(res.body.data.total_estimate > 0);
+      assert.strictEqual(res.body.data.total_estimate, res.body.data.base_handling_fee);
     });
 
     // 9. Appliance Request with GPS

@@ -235,13 +235,13 @@ const api = {
     return res.json();
   },
 
-  async calculatePackerEstimate(fromLocationId, toLocationId, items) {
+  async calculatePackerEstimate(fromLocationId, toLocationText, items) {
     const res = await fetch(`${API_BASE}/packers/estimate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         from_location_id: fromLocationId,
-        to_location_id: toLocationId,
+        to_location: toLocationText,
         items
       })
     });

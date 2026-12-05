@@ -135,22 +135,39 @@ const getPackerItems = async (req, res) => {
 
 const calculatePackerEstimate = async (req, res) => {
   try {
-    const { from_location_id, to_location_id, items } = req.body;
+    const { from_location_id, to_location_id, to_location, items } = req.body;
 
-    if (!from_location_id || !to_location_id) {
-      return res.status(400).json({ success: false, message: 'Please select both From and To locations' });
+    if (!from_location_id) {
+      return res.status(400).json({ success: false, message: 'Please select a From location' });
     }
 
     const fromLoc = await db.queryOne('SELECT * FROM locations WHERE id = ?', [from_location_id]);
-    const toLoc = await db.queryOne('SELECT * FROM locations WHERE id = ?', [to_location_id]);
-
-    if (!fromLoc || !toLoc) {
-      return res.status(404).json({ success: false, message: 'Selected moving location not found' });
+    if (!fromLoc) {
+      return res.status(404).json({ success: false, message: 'Selected From location not found' });
     }
 
-    const distanceKm = calculateDistanceKm(fromLoc, toLoc);
+    let resolvedToName = typeof to_location === 'string' ? to_location.trim() : '';
+    let resolvedToOdia = '';
+    let matchedToLoc = null;
+
+    if (to_location_id) {
+      matchedToLoc = await db.queryOne('SELECT * FROM locations WHERE id = ?', [to_location_id]);
+      if (matchedToLoc) {
+        resolvedToName = matchedToLoc.city_name;
+        resolvedToOdia = matchedToLoc.city_name_odia || '';
+      }
+    } else if (resolvedToName) {
+      matchedToLoc = await db.queryOne(
+        'SELECT * FROM locations WHERE LOWER(city_name) = LOWER(?)',
+        [resolvedToName]
+      );
+      if (matchedToLoc) {
+        resolvedToOdia = matchedToLoc.city_name_odia || '';
+      }
+    }
+
+    const distanceKm = matchedToLoc ? calculateDistanceKm(fromLoc, matchedToLoc) : null;
     const ratePerKm = 15;
-    const transportationCharge = distanceKm * ratePerKm;
 
     let totalItemsCount = 0;
     let totalVolumeCft = 0;
@@ -190,19 +207,22 @@ const calculatePackerEstimate = async (req, res) => {
       baseHandlingFee = 900;
     }
 
-    const totalEstimate = transportationCharge + baseHandlingFee;
+    // Packing + Loading + Unloading estimate (transit cost is decided post-verification)
+    const totalEstimate = baseHandlingFee;
 
     res.json({
       success: true,
       data: {
         from_location: fromLoc.city_name,
         from_location_odia: fromLoc.city_name_odia,
-        to_location: toLoc.city_name,
-        to_location_odia: toLoc.city_name_odia,
+        to_location: resolvedToName || null,
+        to_location_odia: resolvedToOdia,
         distance_km: distanceKm,
         rate_per_km: ratePerKm,
-        transportation_charge: transportationCharge,
+        transit_cost_pending: true,
+        transit_note: 'Transit cost will be decided after verification by a Kaam Wale Bhaiya employee via doorstep visit or video call (@ ₹15/km).',
         base_handling_fee: baseHandlingFee,
+        estimate_breakdown: 'Packing + Loading + Unloading',
         total_estimate: totalEstimate,
         total_items_count: totalItemsCount,
         total_volume_cft: totalVolumeCft,
