@@ -280,30 +280,79 @@ async function seedDatabase() {
     }
   }
 
-  // 11. Default Admin & Employee Accounts (seed if missing)
-  const adminRow = await queryOne("SELECT COUNT(*) as count FROM public.users WHERE role = 'admin'");
-  if (Number(adminRow.count) === 0) {
-    const adminPhone = normalizePhone(process.env.ADMIN_PHONE || '7008982174');
-    const adminEmail = (process.env.ADMIN_EMAIL || 'admin@kaamwalebhaiya.in').trim().toLowerCase();
-    const adminPass = process.env.ADMIN_PASSWORD || 'KwbAdmin@2026';
-    await execute(`
-      INSERT INTO public.users (id, full_name, phone, email, role, password_hash, is_active)
-      VALUES (?, ?, ?, ?, 'admin', ?, true)
-      ON CONFLICT(phone) DO NOTHING
-    `, ['emp-admin-1', 'KWB Operations Admin', adminPhone, adminEmail, hashPassword(adminPass)]);
+  // 11. Default Admin & Employee Accounts (seed if missing, safely promoting only customer rows)
+  function resolveValidPhone(rawValue, fallbackPhone, label) {
+    const cleaned = normalizePhone(rawValue);
+    if (cleaned.length === 10) return cleaned;
+    if (String(rawValue || '').trim()) {
+      console.warn(`⚠️ Invalid ${label} phone "${rawValue}", falling back to ${fallbackPhone}.`);
+    }
+    return normalizePhone(fallbackPhone);
   }
 
-  const empRow = await queryOne("SELECT COUNT(*) as count FROM public.users WHERE role = 'employee'");
-  if (Number(empRow.count) === 0) {
-    const empPhone = normalizePhone(process.env.EMPLOYEE_PHONE || '9861000002');
-    const empEmail = (process.env.EMPLOYEE_EMAIL || 'dispatcher@kaamwalebhaiya.in').trim().toLowerCase();
-    const empPass = process.env.EMPLOYEE_PASSWORD || 'KwbStaff@2026';
+  async function ensureSeedAccount({ id, fullName, phone, email, role, password }) {
+    const roleRow = await queryOne('SELECT COUNT(*) as count FROM public.users WHERE role = ?', [role]);
+    if (Number(roleRow.count) > 0) return;
+
+    const passwordHash = hashPassword(password);
+    const byPhone = await queryOne('SELECT id, role, email FROM public.users WHERE phone = ? LIMIT 1', [phone]);
+    const byEmail = email
+      ? await queryOne('SELECT id, role, phone FROM public.users WHERE LOWER(email) = LOWER(?) LIMIT 1', [email])
+      : null;
+
+    if (byPhone) {
+      if (byPhone.role !== 'customer' && byPhone.role !== role) {
+        console.warn(`⚠️ Cannot seed ${role}: phone ${phone} already belongs to ${byPhone.role} (${byPhone.id}). Set distinct ADMIN_PHONE and EMPLOYEE_PHONE.`);
+        return;
+      }
+      const nextEmail = byPhone.email || (byEmail && byEmail.id !== byPhone.id ? null : email);
+      await execute(`
+        UPDATE public.users
+        SET full_name = ?, email = ?, role = ?, password_hash = ?, is_active = true, updated_at = CURRENT_TIMESTAMP
+        WHERE id = ?
+      `, [fullName, nextEmail, role, passwordHash, byPhone.id]);
+      return;
+    }
+
+    if (byEmail) {
+      if (byEmail.role !== 'customer' && byEmail.role !== role) {
+        console.warn(`⚠️ Cannot seed ${role}: email ${email} already belongs to ${byEmail.role} (${byEmail.id}). Set distinct ADMIN_EMAIL and EMPLOYEE_EMAIL.`);
+        return;
+      }
+      await execute(`
+        UPDATE public.users
+        SET full_name = ?, phone = ?, role = ?, password_hash = ?, is_active = true, updated_at = CURRENT_TIMESTAMP
+        WHERE id = ?
+      `, [fullName, phone, role, passwordHash, byEmail.id]);
+      return;
+    }
+
+    const existingId = await queryOne('SELECT id FROM public.users WHERE id = ? LIMIT 1', [id]);
+    const targetId = existingId ? `${id}-${Date.now().toString(36)}` : id;
+
     await execute(`
       INSERT INTO public.users (id, full_name, phone, email, role, password_hash, is_active)
-      VALUES (?, ?, ?, ?, 'employee', ?, true)
-      ON CONFLICT(phone) DO NOTHING
-    `, ['emp-staff-1', 'Soro Dispatch Supervisor', empPhone, empEmail, hashPassword(empPass)]);
+      VALUES (?, ?, ?, ?, ?, ?, true)
+    `, [targetId, fullName, phone, email, role, passwordHash]);
   }
+
+  await ensureSeedAccount({
+    id: 'emp-admin-1',
+    fullName: 'KWB Operations Admin',
+    phone: resolveValidPhone(process.env.ADMIN_PHONE, '7008982174', 'ADMIN_PHONE'),
+    email: ((process.env.ADMIN_EMAIL || '').trim() || 'admin@kaamwalebhaiya.in').toLowerCase(),
+    role: 'admin',
+    password: (process.env.ADMIN_PASSWORD || '').trim() || 'KwbAdmin@2026'
+  });
+
+  await ensureSeedAccount({
+    id: 'emp-staff-1',
+    fullName: 'Soro Dispatch Supervisor',
+    phone: resolveValidPhone(process.env.EMPLOYEE_PHONE, '9861000002', 'EMPLOYEE_PHONE'),
+    email: ((process.env.EMPLOYEE_EMAIL || '').trim() || 'dispatcher@kaamwalebhaiya.in').toLowerCase(),
+    role: 'employee',
+    password: (process.env.EMPLOYEE_PASSWORD || '').trim() || 'KwbStaff@2026'
+  });
 }
 
 async function initDb() {
