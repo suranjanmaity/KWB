@@ -470,8 +470,18 @@ async function runTests() {
       assert(trackPage.headers.location.includes('/login'));
 
       const supportPage = await request('/support');
-      assert.strictEqual(supportPage.status, 302);
-      assert(supportPage.headers.location.includes('/login'));
+      assert.strictEqual(supportPage.status, 200);
+
+      const unauthQuery = await request('/api/queries', {
+        method: 'POST',
+        body: {
+          name: 'Guest User',
+          phone: '9861122334',
+          city: 'Soro',
+          message: 'Need callback about AC service'
+        }
+      });
+      assert.strictEqual(unauthQuery.status, 201);
 
       const unauthMetrics = await request('/api/admin/metrics');
       assert.strictEqual(unauthMetrics.status, 401);

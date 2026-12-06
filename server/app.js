@@ -77,7 +77,7 @@ app.get('/track', requireAuthPage(['customer', 'employee', 'admin']), (req, res)
   res.sendFile(path.join(publicPath, 'track.html'));
 });
 
-app.get('/support', requireAuthPage(['customer', 'employee', 'admin']), (req, res) => {
+app.get('/support', (req, res) => {
   res.sendFile(path.join(publicPath, 'support.html'));
 });
 

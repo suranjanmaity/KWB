@@ -76,7 +76,7 @@ const support = {
 
   async logout() {
     await window.kwbApi.logout();
-    window.location.href = '/login?next=/support';
+    window.location.reload();
   }
 };
 
