@@ -90,6 +90,9 @@
                 </button>
               </div>
             </div>
+            <div class="forgot-link-row">
+              <button type="button" class="forgot-link-btn" onclick="kwbLogin.openForgotPassword('customer')">Forgot Password?</button>
+            </div>
             <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;" id="cust-signin-btn">
               Sign In ➔
             </button>
@@ -142,8 +145,89 @@
                 </button>
               </div>
             </div>
+            <div class="forgot-link-row">
+              <button type="button" class="forgot-link-btn" onclick="kwbLogin.openForgotPassword('employee')">Forgot Password?</button>
+            </div>
             <button type="submit" class="btn btn-amber btn-lg" style="width: 100%;" id="emp-signin-btn">
               Sign In to Operations Console ➔
+            </button>
+          </form>
+        </div>
+
+        <!-- Forgot Password Panel (Customer, Employee & Admin) -->
+        <div id="forgot-password-panel" class="hidden">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; gap: 0.5rem;">
+            <span class="badge badge-blue" id="forgot-portal-badge">Customer Password Reset</span>
+            <button type="button" class="forgot-link-btn" onclick="kwbLogin.closeForgotPassword()">← Back to Sign In</button>
+          </div>
+
+          <form id="forgot-step-identify" onsubmit="kwbLogin.submitForgotIdentify(event)">
+            <p style="font-size: 0.84rem; color: var(--text-secondary); margin-bottom: 0.9rem;" id="forgot-identify-help">
+              Enter your registered mobile number or email address to receive a free 6-digit verification OTP on your email.
+            </p>
+            <div class="form-group">
+              <label class="form-label">Registered Mobile Number or Email *</label>
+              <input type="text" id="forgot-identifier" class="form-input" placeholder="e.g. 9861012345 or admin@kaamwalebhaiya.in" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;" id="forgot-send-otp-btn">
+              Send 6-Digit Email OTP ➔
+            </button>
+          </form>
+
+          <form id="forgot-step-otp" class="hidden" onsubmit="kwbLogin.submitForgotReset(event)">
+            <div id="forgot-otp-banner" style="background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: var(--radius-md); padding: 0.75rem 0.9rem; font-size: 0.82rem; color: #1E3A8A; margin-bottom: 1rem;"></div>
+            <div class="form-group">
+              <label class="form-label">6-Digit Email OTP *</label>
+              <input type="text" id="forgot-otp" class="form-input" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit OTP" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">New Password * (min 8 chars, letters + numbers)</label>
+              <div class="password-input-wrap">
+                <input type="password" id="forgot-new-password" class="form-input" placeholder="Enter new password" minlength="8" required>
+                <button type="button" class="password-toggle-btn" onclick="kwbLogin.togglePasswordVisibility('forgot-new-password', this)" aria-label="Show password" aria-pressed="false" title="Show password">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Confirm New Password *</label>
+              <div class="password-input-wrap">
+                <input type="password" id="forgot-confirm-password" class="form-input" placeholder="Re-enter new password" minlength="8" required>
+                <button type="button" class="password-toggle-btn" onclick="kwbLogin.togglePasswordVisibility('forgot-confirm-password', this)" aria-label="Show password" aria-pressed="false" title="Show password">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;" id="forgot-reset-submit-btn">
+              Verify OTP &amp; Reset Password ➔
+            </button>
+            <div class="forgot-link-row" style="margin-top: 0.75rem; margin-bottom: 0;">
+              <button type="button" class="forgot-link-btn" onclick="kwbLogin.resendForgotOtp()">Resend OTP</button>
+            </div>
+          </form>
+
+          <form id="forgot-step-support" class="hidden" onsubmit="kwbLogin.submitForgotSupport(event)">
+            <div style="background: #FFFBEB; border: 1px solid #FDE68A; border-radius: var(--radius-md); padding: 0.8rem 0.9rem; font-size: 0.82rem; color: #78350F; margin-bottom: 1rem;">
+              📞 This mobile account has no email linked. Submit a quick verification request and our team will call / WhatsApp you to reset your password.
+            </div>
+            <div class="form-group">
+              <label class="form-label">Your Full Name *</label>
+              <input type="text" id="forgot-support-name" class="form-input" placeholder="e.g. Subrat Mohanty" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Registered 10-Digit Mobile Number *</label>
+              <input type="tel" id="forgot-support-phone" class="form-input" inputmode="numeric" placeholder="e.g. 9861012345" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">City / Area (Optional)</label>
+              <input type="text" id="forgot-support-city" class="form-input" placeholder="e.g. Soro, Balasore">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Additional Note (Optional)</label>
+              <input type="text" id="forgot-support-note" class="form-input" placeholder="Preferred call time or last booking city">
+            </div>
+            <button type="submit" class="btn btn-amber btn-lg" style="width: 100%;" id="forgot-support-submit-btn">
+              Submit Reset Verification Request ➔
             </button>
           </form>
         </div>

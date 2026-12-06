@@ -150,6 +150,38 @@ function hashSessionToken(rawToken) {
   return crypto.createHmac('sha256', getSessionSecret()).update(String(rawToken || '')).digest('hex');
 }
 
+function generateNumericOtp() {
+  return crypto.randomInt(100000, 1000000).toString();
+}
+
+function hashOtp(userId, otp) {
+  return crypto
+    .createHmac('sha256', getSessionSecret())
+    .update(`otp:${String(userId || '')}:${String(otp || '').trim()}`)
+    .digest('hex');
+}
+
+function verifyOtpHash(userId, otp, expectedHex) {
+  const cleanOtp = String(otp || '').trim();
+  if (!/^\d{6}$/.test(cleanOtp) || !expectedHex || typeof expectedHex !== 'string') {
+    return false;
+  }
+  const actualHex = hashOtp(userId, cleanOtp);
+  const a = Buffer.from(actualHex, 'hex');
+  const b = Buffer.from(expectedHex, 'hex');
+  return a.length > 0 && a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+function maskEmail(email) {
+  const trimmed = String(email || '').trim();
+  const atIdx = trimmed.indexOf('@');
+  if (atIdx <= 0) return '';
+  const local = trimmed.slice(0, atIdx);
+  const domain = trimmed.slice(atIdx + 1);
+  const visible = local.length <= 2 ? local[0] : local.slice(0, 2);
+  return `${visible}${'*'.repeat(Math.max(2, local.length - visible.length))}@${domain}`;
+}
+
 module.exports = {
   normalizePhone,
   validatePasswordStrength,
@@ -159,5 +191,9 @@ module.exports = {
   generateSessionToken,
   signSessionToken,
   verifySignedSessionCookie,
-  hashSessionToken
+  hashSessionToken,
+  generateNumericOtp,
+  hashOtp,
+  verifyOtpHash,
+  maskEmail
 };

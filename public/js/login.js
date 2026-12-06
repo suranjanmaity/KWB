@@ -2,6 +2,8 @@
 window.kwbLogin = {
   nextUrl: '/',
   portal: 'customer',
+  forgotPortal: 'customer',
+  forgotIdentifier: '',
 
   safeNextUrl(rawNext) {
     if (typeof rawNext !== 'string' || !rawNext.startsWith('/') || rawNext.startsWith('//')) {
@@ -65,11 +67,169 @@ window.kwbLogin = {
     const empTab = document.getElementById('portal-tab-employee');
     const custPanel = document.getElementById('customer-auth-panel');
     const empPanel = document.getElementById('employee-auth-panel');
+    const forgotPanel = document.getElementById('forgot-password-panel');
 
     if (custTab) custTab.classList.toggle('active', this.portal === 'customer');
     if (empTab) empTab.classList.toggle('active', this.portal === 'employee');
     if (custPanel) custPanel.classList.toggle('hidden', this.portal !== 'customer');
     if (empPanel) empPanel.classList.toggle('hidden', this.portal !== 'employee');
+    if (forgotPanel) forgotPanel.classList.add('hidden');
+  },
+
+  openForgotPassword(portal) {
+    this.forgotPortal = portal === 'employee' ? 'employee' : 'customer';
+    const custPanel = document.getElementById('customer-auth-panel');
+    const empPanel = document.getElementById('employee-auth-panel');
+    const forgotPanel = document.getElementById('forgot-password-panel');
+    const stepIdentify = document.getElementById('forgot-step-identify');
+    const stepOtp = document.getElementById('forgot-step-otp');
+    const stepSupport = document.getElementById('forgot-step-support');
+    const badge = document.getElementById('forgot-portal-badge');
+    const help = document.getElementById('forgot-identify-help');
+    const identifierInput = document.getElementById('forgot-identifier');
+
+    if (custPanel) custPanel.classList.add('hidden');
+    if (empPanel) empPanel.classList.add('hidden');
+    if (forgotPanel) forgotPanel.classList.remove('hidden');
+    if (stepIdentify) stepIdentify.classList.remove('hidden');
+    if (stepOtp) stepOtp.classList.add('hidden');
+    if (stepSupport) stepSupport.classList.add('hidden');
+
+    if (badge) {
+      badge.className = `badge ${this.forgotPortal === 'employee' ? 'badge-amber' : 'badge-blue'}`;
+      badge.textContent = this.forgotPortal === 'employee'
+        ? 'Employee / Admin Password Reset'
+        : 'Customer Password Reset';
+    }
+    if (help) {
+      help.textContent = this.forgotPortal === 'employee'
+        ? 'Enter your staff email (e.g. admin@kaamwalebhaiya.in) or registered mobile number to receive a 6-digit OTP.'
+        : 'Enter your registered mobile number or email address to receive a free 6-digit OTP on your email.';
+    }
+
+    const sourceId = this.forgotPortal === 'employee' ? 'emp-login-identifier' : 'cust-login-identifier';
+    const sourceVal = (document.getElementById(sourceId) || {}).value || '';
+    if (identifierInput) identifierInput.value = sourceVal.trim();
+  },
+
+  closeForgotPassword() {
+    this.switchPortal(this.forgotPortal || this.portal);
+  },
+
+  async sendForgotOtp(identifier, btnEl) {
+    try {
+      if (btnEl) btnEl.disabled = true;
+      const res = await window.kwbApi.forgotPassword({
+        identifier,
+        portal: this.forgotPortal
+      });
+      if (!res.success) {
+        window.kwbComponents.showToast(res.message || 'Could not process reset request', 'error');
+        return;
+      }
+
+      this.forgotIdentifier = identifier;
+      const stepIdentify = document.getElementById('forgot-step-identify');
+      const stepOtp = document.getElementById('forgot-step-otp');
+      const stepSupport = document.getElementById('forgot-step-support');
+
+      if (res.delivery === 'support_fallback') {
+        if (stepIdentify) stepIdentify.classList.add('hidden');
+        if (stepOtp) stepOtp.classList.add('hidden');
+        if (stepSupport) stepSupport.classList.remove('hidden');
+        const phoneField = document.getElementById('forgot-support-phone');
+        if (phoneField && res.phone) phoneField.value = res.phone;
+        window.kwbComponents.showToast(res.message, 'info');
+        return;
+      }
+
+      if (stepIdentify) stepIdentify.classList.add('hidden');
+      if (stepSupport) stepSupport.classList.add('hidden');
+      if (stepOtp) stepOtp.classList.remove('hidden');
+      const banner = document.getElementById('forgot-otp-banner');
+      if (banner) banner.textContent = `✉️ ${res.message}`;
+      window.kwbComponents.showToast(res.message || 'OTP sent to your email!', 'success');
+    } catch (err) {
+      window.kwbComponents.showToast('Network error requesting OTP', 'error');
+    } finally {
+      if (btnEl) btnEl.disabled = false;
+    }
+  },
+
+  async submitForgotIdentify(e) {
+    e.preventDefault();
+    const identifier = (document.getElementById('forgot-identifier') || {}).value.trim();
+    if (!identifier) return;
+    await this.sendForgotOtp(identifier, document.getElementById('forgot-send-otp-btn'));
+  },
+
+  async resendForgotOtp() {
+    if (!this.forgotIdentifier) return;
+    await this.sendForgotOtp(this.forgotIdentifier, null);
+  },
+
+  async submitForgotReset(e) {
+    e.preventDefault();
+    const otp = ((document.getElementById('forgot-otp') || {}).value || '').trim();
+    const new_password = (document.getElementById('forgot-new-password') || {}).value || '';
+    const confirm = (document.getElementById('forgot-confirm-password') || {}).value || '';
+    const btn = document.getElementById('forgot-reset-submit-btn');
+
+    if (new_password !== confirm) {
+      window.kwbComponents.showToast('New password and confirmation do not match.', 'error');
+      return;
+    }
+
+    try {
+      if (btn) btn.disabled = true;
+      const res = await window.kwbApi.resetPassword({
+        identifier: this.forgotIdentifier,
+        portal: this.forgotPortal,
+        otp,
+        new_password
+      });
+      if (res.success) {
+        window.kwbComponents.showToast(res.message || 'Password reset! Sign in now.', 'success');
+        const resetForm = document.getElementById('forgot-step-otp');
+        if (resetForm) resetForm.reset();
+        const targetId = this.forgotPortal === 'employee' ? 'emp-login-identifier' : 'cust-login-identifier';
+        const targetEl = document.getElementById(targetId);
+        if (targetEl && this.forgotIdentifier) targetEl.value = this.forgotIdentifier;
+        this.closeForgotPassword();
+      } else {
+        window.kwbComponents.showToast(res.message || 'Password reset failed', 'error');
+      }
+    } catch (err) {
+      window.kwbComponents.showToast('Network error resetting password', 'error');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  },
+
+  async submitForgotSupport(e) {
+    e.preventDefault();
+    const full_name = ((document.getElementById('forgot-support-name') || {}).value || '').trim();
+    const phone = ((document.getElementById('forgot-support-phone') || {}).value || '').trim();
+    const city = ((document.getElementById('forgot-support-city') || {}).value || '').trim();
+    const note = ((document.getElementById('forgot-support-note') || {}).value || '').trim();
+    const btn = document.getElementById('forgot-support-submit-btn');
+
+    try {
+      if (btn) btn.disabled = true;
+      const res = await window.kwbApi.requestPhoneOnlyResetSupport({ full_name, phone, city, note });
+      if (res.success) {
+        window.kwbComponents.showToast(res.message || 'Reset verification request submitted!', 'success');
+        const form = document.getElementById('forgot-step-support');
+        if (form) form.reset();
+        this.closeForgotPassword();
+      } else {
+        window.kwbComponents.showToast(res.message || 'Could not submit reset request', 'error');
+      }
+    } catch (err) {
+      window.kwbComponents.showToast('Network error submitting reset request', 'error');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   },
 
   switchCustomerMode(mode) {

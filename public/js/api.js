@@ -40,6 +40,42 @@ const api = {
     return res.json();
   },
 
+  async forgotPassword(data) {
+    const res = await fetch(`${API_BASE}/auth/forgot-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    return res.json();
+  },
+
+  async requestPhoneOnlyResetSupport(data) {
+    const res = await fetch(`${API_BASE}/auth/forgot-password/support`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    return res.json();
+  },
+
+  async resetPassword(data) {
+    const res = await fetch(`${API_BASE}/auth/reset-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    return res.json();
+  },
+
+  async adminResetUserPassword(data) {
+    const res = await fetch(`${API_BASE}/auth/admin/reset-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    return res.json();
+  },
+
   async getEmployees() {
     const res = await fetch(`${API_BASE}/auth/employees`);
     return res.json();

@@ -193,6 +193,18 @@ CREATE TABLE IF NOT EXISTS public.user_sessions (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- 13. Password Reset OTPs Table (Hashed 6-digit OTPs with expiry & attempt tracking)
+CREATE TABLE IF NOT EXISTS public.password_reset_otps (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES public.users (id) ON DELETE CASCADE,
+    target_email TEXT NOT NULL,
+    otp_hash TEXT NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    expires_at TIMESTAMPTZ NOT NULL,
+    used_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 -- Indexes (including all Foreign Keys and lookup columns)
 CREATE INDEX IF NOT EXISTS idx_services_category ON public.services (category_id);
 CREATE INDEX IF NOT EXISTS idx_bookings_phone ON public.bookings (customer_phone);
@@ -206,6 +218,8 @@ CREATE INDEX IF NOT EXISTS idx_cab_vehicles_category ON public.cab_vehicles (cat
 CREATE INDEX IF NOT EXISTS idx_users_role ON public.users (role);
 CREATE INDEX IF NOT EXISTS idx_user_sessions_user_id ON public.user_sessions (user_id);
 CREATE INDEX IF NOT EXISTS idx_user_sessions_expires_at ON public.user_sessions (expires_at);
+CREATE INDEX IF NOT EXISTS idx_password_reset_otps_user_id ON public.password_reset_otps (user_id);
+CREATE INDEX IF NOT EXISTS idx_password_reset_otps_expires_at ON public.password_reset_otps (expires_at);
 
 -- Enable Row Level Security (RLS) on all tables in public schema
 ALTER TABLE public.locations ENABLE ROW LEVEL SECURITY;
@@ -220,3 +234,4 @@ ALTER TABLE public.queries ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.reviews ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.user_sessions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.password_reset_otps ENABLE ROW LEVEL SECURITY;

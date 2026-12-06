@@ -1551,3 +1551,23 @@
   color: var(--navy-primary);
   background: #F1F5F9;
 }
+
+.forgot-link-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -0.35rem;
+  margin-bottom: 0.9rem;
+}
+
+.forgot-link-btn {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #1D4ED8;
+  background: transparent;
+  padding: 0.2rem 0.1rem;
+}
+
+.forgot-link-btn:hover {
+  color: var(--navy-primary);
+  text-decoration: underline;
+}

@@ -251,26 +251,70 @@ const admin = {
           return;
         }
 
-        queriesList.innerHTML = res.data.map(q => `
-          <div style="background:#FFFFFF; border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:1.25rem; display:flex; justify-content:space-between; align-items:center; gap:1rem;">
-            <div>
-              <div class="flex items-center gap-2">
-                <strong>${q.name}</strong> • <span>📞 <a href="tel:${q.phone}">${q.phone}</a></span>
-                <span class="badge ${q.query_type === 'emergency_callback' ? 'badge-red' : 'badge-amber'}">${q.query_type.replace('_', ' ')}</span>
-                <span class="badge badge-blue">${q.city}</span>
+        queriesList.innerHTML = res.data.map(q => {
+          const isPwdReset = q.query_type === 'password_reset';
+          const badgeClass = q.query_type === 'emergency_callback' || isPwdReset ? 'badge-red' : 'badge-amber';
+          const canAdminReset = isPwdReset && q.status !== 'resolved' && this.currentUser && this.currentUser.role === 'admin';
+          return `
+          <div style="background:#FFFFFF; border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:1.25rem; display:flex; flex-direction:column; gap:0.75rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap;">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <strong>${q.name}</strong> • <span>📞 <a href="tel:${q.phone}">${q.phone}</a></span>
+                  <span class="badge ${badgeClass}">${q.query_type.replace('_', ' ')}</span>
+                  <span class="badge badge-blue">${q.city}</span>
+                </div>
+                <p style="margin-top:0.4rem; font-size:0.9rem; color:var(--text-main);">${q.message}</p>
+                <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;">Received: ${q.created_at}</div>
               </div>
-              <p style="margin-top:0.4rem; font-size:0.9rem; color:var(--text-main);">${q.message}</p>
-              <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;">Received: ${q.created_at}</div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="status-badge ${q.status}">${q.status}</span>
+                ${canAdminReset ? `<button type="button" class="btn btn-amber btn-sm" onclick="kwbAdmin.toggleCustomerResetForm('${q.id}')">🔑 Reset Password</button>` : ''}
+                <button type="button" class="btn btn-outline btn-sm" onclick="kwbAdmin.updateQueryStatus('${q.id}', 'resolved')">Resolve</button>
+              </div>
             </div>
-            <div class="flex items-center gap-2">
-              <span class="status-badge ${q.status}">${q.status}</span>
-              <button class="btn btn-outline btn-sm" onclick="kwbAdmin.updateQueryStatus('${q.id}', 'resolved')">Resolve</button>
-            </div>
+            ${canAdminReset ? `
+              <form id="reset-form-${q.id}" class="hidden" onsubmit="kwbAdmin.submitCustomerPasswordReset(event, '${q.id}', '${q.phone}')" style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center; padding-top:0.65rem; border-top:1px dashed var(--border-subtle);">
+                <div class="password-input-wrap" style="max-width:260px;">
+                  <input type="password" id="reset-pass-${q.id}" class="form-input" placeholder="Set temp password (8+ chars) *" minlength="8" required>
+                  <button type="button" class="password-toggle-btn" onclick="kwbComponents.togglePasswordVisibility('reset-pass-${q.id}', this)" aria-label="Show password" aria-pressed="false" title="Show password">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Apply &amp; Resolve</button>
+              </form>
+            ` : ''}
           </div>
-        `).join('');
+        `;
+        }).join('');
       }
     } catch (e) {
       console.error('Error loading queries:', e);
+    }
+  },
+
+  toggleCustomerResetForm(queryId) {
+    const form = document.getElementById(`reset-form-${queryId}`);
+    if (form) form.classList.toggle('hidden');
+  },
+
+  async submitCustomerPasswordReset(e, queryId, phone) {
+    e.preventDefault();
+    const passInput = document.getElementById(`reset-pass-${queryId}`);
+    const new_password = passInput ? passInput.value : '';
+    if (!new_password) return;
+    try {
+      const res = await window.kwbApi.adminResetUserPassword({ phone, new_password });
+      if (res.success) {
+        await window.kwbApi.updateQueryStatus(queryId, 'resolved');
+        window.kwbComponents.showToast(res.message || 'User password reset!', 'success');
+        await this.loadMetrics();
+        await this.loadQueries();
+      } else {
+        window.kwbComponents.showToast(res.message || 'Could not reset password', 'error');
+      }
+    } catch (err) {
+      window.kwbComponents.showToast('Network error resetting user password', 'error');
     }
   },
 

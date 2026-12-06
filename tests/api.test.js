@@ -158,6 +158,7 @@ async function runTests() {
       'server/middleware/auth.js',
       'server/controllers/authController.js',
       'server/utils/authCrypto.js',
+      'server/utils/mailer.js',
       'server/db/schema.sql',
       'server/db/setupDb.js',
       '.github/workflows/deploy.yml'
@@ -170,6 +171,7 @@ async function runTests() {
     assert(schemaContent.includes('ENABLE ROW LEVEL SECURITY'), 'schema.sql must enable RLS for Supabase');
     assert(schemaContent.includes('CREATE TABLE IF NOT EXISTS public.users'), 'schema.sql must define users table');
     assert(schemaContent.includes('CREATE TABLE IF NOT EXISTS public.user_sessions'), 'schema.sql must define user_sessions table');
+    assert(schemaContent.includes('CREATE TABLE IF NOT EXISTS public.password_reset_otps'), 'schema.sql must define password_reset_otps table');
 
     const flattenKeys = (obj, prefix = '') =>
       Object.entries(obj).flatMap(([k, v]) =>
@@ -225,6 +227,14 @@ async function runTests() {
     const tokHash = authCrypto.hashSessionToken(rawTok);
     assert.notStrictEqual(rawTok, tokHash);
     assert.strictEqual(tokHash.length, 64);
+
+    const otp = authCrypto.generateNumericOtp();
+    assert(/^\d{6}$/.test(otp));
+    const otpHash = authCrypto.hashOtp('usr-1', otp);
+    assert.strictEqual(authCrypto.verifyOtpHash('usr-1', otp, otpHash), true);
+    assert.strictEqual(authCrypto.verifyOtpHash('usr-1', '000000', otpHash), false);
+    assert.strictEqual(authCrypto.verifyOtpHash('usr-2', otp, otpHash), false);
+    assert.strictEqual(authCrypto.maskEmail('admin@kaamwalebhaiya.in'), 'ad***@kaamwalebhaiya.in');
 
     const parsed = parseCookies('foo=bar; kwb_session=abc%2B123');
     assert.strictEqual(parsed.kwb_session, 'abc+123');
@@ -527,6 +537,63 @@ async function runTests() {
       assert.strictEqual(res.status, 200);
       assert.strictEqual(res.body.success, true);
       assert(res.body.data.summary.totalBookings >= 1);
+    });
+
+    // 13. Forgot Password (Email OTP + Phone-Only Support Fallback)
+    await test('POST /api/auth/forgot-password & /reset-password work for email and phone-only accounts', async () => {
+      const mailer = require('../server/utils/mailer');
+      let capturedOtp = '';
+      mailer.setTestSender(async ({ otp }) => {
+        capturedOtp = otp;
+      });
+
+      try {
+        const regEmailRes = await request('/api/auth/register', {
+          method: 'POST',
+          body: {
+            full_name: 'Reset Email User',
+            phone: '9861554433',
+            email: 'resetuser@example.com',
+            password: 'OldUserPass1'
+          }
+        });
+        assert.strictEqual(regEmailRes.status, 201);
+
+        const forgotRes = await request('/api/auth/forgot-password', {
+          method: 'POST',
+          body: { identifier: '9861554433', portal: 'customer' }
+        });
+        assert.strictEqual(forgotRes.status, 200);
+        assert.strictEqual(forgotRes.body.delivery, 'email');
+        assert(/^\d{6}$/.test(capturedOtp));
+
+        const resetRes = await request('/api/auth/reset-password', {
+          method: 'POST',
+          body: {
+            identifier: 'resetuser@example.com',
+            portal: 'customer',
+            otp: capturedOtp,
+            new_password: 'NewUserPass2'
+          }
+        });
+        assert.strictEqual(resetRes.status, 200);
+
+        const loginNewRes = await request('/api/auth/login', {
+          method: 'POST',
+          body: { identifier: '9861554433', password: 'NewUserPass2', portal: 'customer' }
+        });
+        assert.strictEqual(loginNewRes.status, 200);
+
+        // Phone-only user gets support fallback
+        const phoneOnlyForgot = await request('/api/auth/forgot-password', {
+          method: 'POST',
+          body: { identifier: '9861998877', portal: 'customer' }
+        });
+        assert.strictEqual(phoneOnlyForgot.status, 200);
+        assert.strictEqual(phoneOnlyForgot.body.delivery, 'support_fallback');
+      } finally {
+        mailer.setTestSender(null);
+      }
     });
 
     await db.closeDb();
