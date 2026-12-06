@@ -91,6 +91,12 @@ window.kwbLogin = {
     localStorage.setItem('kwb_user_phone', user.phone || '');
   },
 
+  togglePasswordVisibility(inputId, btnEl) {
+    if (window.kwbComponents && window.kwbComponents.togglePasswordVisibility) {
+      window.kwbComponents.togglePasswordVisibility(inputId, btnEl);
+    }
+  },
+
   async submitCustomerSignIn(e) {
     e.preventDefault();
     const identifier = document.getElementById('cust-login-identifier').value.trim();

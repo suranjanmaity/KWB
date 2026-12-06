@@ -21,7 +21,12 @@ window.kwbModals = {
           </div>
           <div class="form-group">
             <label class="form-label">Password *</label>
-            <input type="password" id="login-user-password" class="form-input" placeholder="Enter your password" required>
+            <div class="password-input-wrap">
+              <input type="password" id="login-user-password" class="form-input" placeholder="Enter your password" required>
+              <button type="button" class="password-toggle-btn" onclick="kwbComponents.togglePasswordVisibility('login-user-password', this)" aria-label="Show password" aria-pressed="false" title="Show password">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
           </div>
           <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">
             Sign In ➔
@@ -43,7 +48,12 @@ window.kwbModals = {
           </div>
           <div class="form-group">
             <label class="form-label">Password * (min 8 chars, letters + numbers)</label>
-            <input type="password" id="reg-user-password" class="form-input" placeholder="Create strong password" minlength="8" required>
+            <div class="password-input-wrap">
+              <input type="password" id="reg-user-password" class="form-input" placeholder="Create strong password" minlength="8" required>
+              <button type="button" class="password-toggle-btn" onclick="kwbComponents.togglePasswordVisibility('reg-user-password', this)" aria-label="Show password" aria-pressed="false" title="Show password">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
           </div>
           <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">
             Create Account &amp; Sign In ➔
